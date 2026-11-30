@@ -1,0 +1,866 @@
+\pdfoutput=1
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=25mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,microtype}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{assumption}[theorem]{Assumption}
+\newcommand{\restatedname}{}
+\newtheorem*{restatedx}{\restatedname}
+\newenvironment{restated}[2]{\renewcommand{\restatedname}{#1}\begin{restatedx}[#2, restated]}{\end{restatedx}}
+\renewcommand{\qedsymbol}{$\blacksquare$}
+\newcommand{\per}{\operatorname{per}}
+\newcommand{\HC}{\mathrm{HC}}
+\newcommand{\F}{\mathbb F}
+\newcommand{\SML}{\mathrm{SML}}
+\newcommand{\agr}{\operatorname{agr}}
+\newcommand{\rk}{\operatorname{rk}}
+\newcommand{\Lb}{\underline{L}}
+\newcommand{\LB}{L_{\mathrm{Bool}}}
+\newcommand{\cube}[1]{\{0,1\}^{#1}}
+\newcommand{\Ole}{\mathcal O_\le(R)}
+\title{Transferring algebraic circuit lower bounds\\ to the average case and the Boolean cube}
+\author{Ron Goldman}
+\date{30 November 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Formal lower bounds for arithmetic circuits transfer to circuits that only agree with the target on a set of points when degree or structure prevents the circuit from hiding extra terms.
+We make this precise for the bounds of three 2026 preprints, not yet refereed, that prove $\mathsf{VP}\ne\mathsf{VNP}$, one of them by separating Valiant's hierarchy.
+
+With no further hypothesis, the Hamiltonian cycle polynomial and, outside characteristic $2$, the permanent keep their bounds under agreement on a large fraction of $S^n$, and state sums keep theirs under agreement on the cube at output degree $d$ plus a lower-order excess.
+Over $\F_2$ this gives an AND-depth separation for a promise problem in $\mathsf{AC}^0$ and a language in $\oplus\mathsf P$ that needs size $n^{\Omega((\log n)^{1/12})}$ at its least possible output degree.
+
+Counting Hamiltonian cycles mod $p$ has polynomial-size Boolean circuits exactly when the Hamiltonian cycle polynomial has polynomial-size circuits over $\F_p$ agreeing with it on the cube.
+Under hypotheses not known to hold for any field or prime, we get cube bounds for two further witnesses and a Boolean bound $n^{1+\delta_p}/20$ for universal counting mod $p$.
+
+\medskip\noindent\textbf{Keywords:} algebraic circuits, functional lower bounds, Boolean cube, $\oplus\mathsf P$.
+\end{abstract}
+
+\section{Introduction}
+
+An arithmetic circuit computes a formal polynomial: every coefficient and exponent matters.
+A circuit asked only to match values on a set may compute a different polynomial; for example, $x$ and $x^2$ are distinct over every field but agree at both Boolean inputs.
+So a lower bound for circuits that compute $f$ does not by itself bound circuits that agree with $f$ on $S^n$ or on $\cube n$.
+
+In November 2026 several preprints gave proofs, not yet refereed, that $\mathsf{VP}\ne\mathsf{VNP}$ over every field \cite{OAI-VPVNP,OAI-HC,CL-VPVNP,OAI-PTG}, the last by separating $\mathsf{VF}\subsetneq\mathsf{VBP}\subsetneq\mathsf{VP}\subsetneq\mathsf{VNP}$.
+We transfer three of them: on a large product set, Schwartz--Zippel forces formal identity, and on the cube, agreement fixes the multilinear part, which an output-degree cap ties to the circuit's own coefficients.
+
+The results that use these bounds depend on these preprints, which are machine-checked only in part; each use quotes a result, or a property of a proof, in Section~\ref{sec:prelim} or where it is used.
+The conclusions retain output-degree caps, row structure or restricted agreement domains, and this paper does not claim $\mathsf P\ne\mathsf{NP}$.
+Our contributions are the following.
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
+\item Average case (Section~\ref{sec:avg}): agreement above $\max(d,D)/|S|$ forces computation, on product grids, on sparse graphs and at every rate over large $\F_{p^k}$.
+\item Boolean cube (Section~\ref{sec:cube}): row complexity at output degree $d$, a simulation above $d$, a barrier at $d+|E|$; bounds for state sums, and, conditionally, for the witnesses of \cite{OAI-HC,CL-VPVNP}.
+\item Over $\F_2$ (Sections~\ref{sec:anddepth} and~\ref{sec:parity}): an AND-depth gap for a promise problem in $\mathsf{AC}^0$, and a $\oplus\mathsf P$ language without small degree-tight circuits.
+\item Counting (Section~\ref{sec:count}): counting Hamiltonian cycles mod $p$ is the cube question; no row-complexity projection exists; conditionally on ports, a Boolean bound for $U_n^*\bmod p$.
+\end{enumerate}
+Section~\ref{sec:prelim} fixes notation, Section~\ref{sec:main} states the main results, Sections~\ref{sec:avg}--\ref{sec:parity} prove them, and Section~\ref{sec:open} lists open problems.
+
+\subsection{Related work}
+
+\paragraph{The 2026 lower bounds.}
+The bounds we transfer are those of the proofs of $\mathsf{VP}\ne\mathsf{VNP}$ in \cite{OAI-HC,CL-VPVNP} and of the separation of Valiant's hierarchy by state sums \cite{OAI-PTG}, as quoted in Section~\ref{sec:prelim}.
+A further proof \cite{OAI-VPVNP} gives a border-circuit bound of the form $\exp(\Omega((\log n)^{5/4}))$, which applies to the permanent outside characteristic $2$ \cite[Abstract]{OAI-VPVNP}; we do not use it.
+
+The permanent (in characteristic other than $2$) and the Hamiltonian cycle polynomial are $\mathsf{VNP}$-complete \cite{Val79}, \cite[Theorem 2.29 and Section 2.8]{BCS24}.
+We prove no new lower bound for computing a polynomial; our results are transfers of these bounds to weaker notions of agreement, and their limits.
+
+\paragraph{Functional lower bounds.}
+Forbes, Kumar and Saptharishi \cite{FKS16} study circuits that \emph{functionally} compute a polynomial, that is, agree with it on $\cube n$.
+They prove exponential lower bounds for homogeneous depth-$3$ circuits and for homogeneous depth-$4$ circuits of bounded individual degree, for a polynomial in $\mathsf{VNP}$.
+
+They also show that strong enough functional lower bounds for the permanent against depth-$4$ circuits of polylogarithmic bottom fan-in, in characteristic $0$ or large characteristic, would separate $\#\mathsf P$ from $\mathsf{ACC}^0$ \cite[Lemma 1.3 and Section 3]{FKS16}.
+
+Our cube bounds are for general circuits, ABPs and formulas, with a cap on the output degree in place of a bound on depth or individual degree, and they come from the 2026 bounds rather than from a new measure.
+Lemma~\ref{lem:ml}, that multilinear polynomials agreeing on the cube are equal, is standard \cite[Section 1.2]{FKS16}.
+
+\paragraph{From Boolean to algebraic.}
+B\"urgisser \cite{Bur00}, \cite[Theorem 2.1]{Bur99} showed that if $\mathsf{VP}=\mathsf{VNP}$ over a field $k$, finite or of characteristic $0$ under the generalized Riemann hypothesis, then the nonuniform versions of $\mathsf{NC}$, $\mathsf P$, $\mathsf{NP}$ and $\mathsf{PH}$ coincide.
+So a nonuniform Boolean separation gives an algebraic one.
+
+We go the other way, from algebraic bounds to Boolean inputs, and only under restrictions: agreement on a fraction, an output-degree cap, AND-depth, or the least output degree.
+By Theorem~\ref{cor:gap}, removing the cap for $\HC_N$ is a Boolean counting question; the equivalence there uses only the standard simulations between Boolean circuits and circuits over $\F_p$.
+
+\paragraph{Depth and degree.}
+By \cite{VSBR83}, \cite[Theorem 1.3]{SY10}, a circuit of size $s$ whose output has degree $r$ can be replaced by one of size polynomial in $r$ and $s$ and depth $O(\log r(\log r+\log s))$ with the same output.
+So every circuit with output degree at most $d$, the class our bounds at the cap cover, can be converted to depth $O(\log d(\log d+\log s))$ at polynomial cost.
+
+\paragraph{Agreement on a fraction.}
+Kumar and Saptharishi \cite{KS15}, as stated in \cite[Lemma 1.4]{FKS16}, show over fields of constant size that a homogeneous depth-$5$ circuit of size $\exp(O(d^{0.499}))$ for a homogeneous $P$ of degree $d$ yields a homogeneous depth-$4$ circuit of bottom fan-in $O(\sqrt d)$ agreeing with $P$ outside an $\exp(-\Omega(\sqrt d))$ fraction of $\F_q^n$.
+
+Their setting is near full agreement and gives depth-$5$ bounds; ours needs agreement only above $\max(\deg C,\deg f)/|S|$, for every circuit of bounded output degree.
+Theorem~\ref{thm:gen} is the Schwartz--Zippel lemma \cite{DL78,Zip79,Sch80} applied to $P_C-f$; we state it because, with the quoted bounds, it gives the average-case results of Section~\ref{sec:avg}.
+
+\clearpage
+\section{Preliminaries}\label{sec:prelim}
+
+\paragraph{Polynomials and rows.}
+\begin{itemize}
+\item $K$ is a field of characteristic $\chi$ (a prime or $0$), $\overline K$ its algebraic closure, and $[n]=\{1,\ldots,n\}$.
+\item For $\alpha\in\mathbb Z_{\ge0}^n$: $x^\alpha=\prod_ix_i^{\alpha_i}$, $|\alpha|=\sum_i\alpha_i$, $\mathrm{supp}(\alpha)=\{i:\alpha_i\ge1\}$; for $T\subseteq[n]$: $\mathbf 1_T$ its indicator, $x^T=x^{\mathbf 1_T}$, $\mathbf 1_r=\mathbf 1_{\{r\}}$.
+\item $[x^\alpha]P$ is a coefficient, $P_{[D]}$ the degree-$D$ homogeneous component, and $\mathrm{ml}(P)$ replaces each $x^\alpha$ by $x^{\mathrm{supp}(\alpha)}$. A polynomial is \emph{multilinear} if of degree $\le1$ in each variable, and a \emph{form} if homogeneous.
+\item For an $N\times N$ matrix $X=(x_{ij})$, $\per_N=\sum_{\sigma\in S_N}\prod_ix_{i\sigma(i)}$, and $\HC_N$ is the same sum over the $N$-cycles $\sigma$. For a prime $p$, $h_{N,p}=\HC_N\bmod p$ on $\cube{N\times N}$ counts Hamiltonian cycles mod $p$.
+\item Rows are disjoint variable sets $R_r=\{x_{r,1},\ldots,x_{r,q}\}$, $r\in[d]$. $\SML_R(f)$ is the part of $f$ on monomials with exactly one variable per row and no other; $f$ is \emph{set-multilinear} if $f=\SML_R(f)$.
+\item $\Ole\subseteq\cube n$: the points that are $0$ off the rows, with at most one $1$ per row.
+\item For $g:[q]^d\to K$, $f_g=\sum_{j\in[q]^d}g(j)\prod_rx_{r,j_r}$; every set-multilinear $f$ is $f_g$ for a unique $g$, whose truth table is the \emph{coefficient tensor} of $f$; we write $f_T$ for $g=T$.
+\item A cut $(U,[d]\setminus U)$ is \emph{balanced} if both sides have at least $d/3$ rows, and $\rk_U(T)$ is the rank of $T$ as a matrix with rows indexed by $j_U$ and columns by $j_{[d]\setminus U}$.
+\end{itemize}
+
+\paragraph{Devices.}
+\begin{itemize}
+\item A \emph{circuit} over $K$ is a finite directed acyclic graph with one output, inputs the variables and elements of $K$, and gates $+,-,\times$ of fan-in two; its \emph{formal degree} is the largest degree at a gate. A \emph{formula} is a circuit whose graph is a tree.
+\item An \emph{ABP} is an acyclic digraph with a source and a sink whose edges carry affine forms; it computes the sum over source-to-sink paths of the products of the labels. A \emph{device} is a circuit, an ABP or a formula, and $\mathcal M$ is one of these models.
+\item Boolean circuits have fan-in two and the basis $\{\wedge,\vee,\neg\}$; $\LB(g)$ is the least number of gates of a Boolean circuit computing $g$ (in binary, for $g$ with values in $\F_p$).
+\end{itemize}
+
+\begin{definition}[Size, output, agreement and complexity]\label{def:agree}
+Let $C$ be a device over $K$ in $x_1,\ldots,x_n$, $f\in K[x_1,\ldots,x_n]$ and $A\subseteq K^n$.
+\begin{itemize}
+\item $|C|$ is the number of gates (vertices, for ABPs), $P_C$ the output polynomial, $\deg C=\deg P_C$.
+\item $C\equiv_Af$ if $P_C=f$ on $A$, and $\agr_S(C,f)=\Pr_{a\sim U(S)}[P_C(a)=f(a)]$ for a finite product $S=S_1\times\cdots\times S_n$; for finite $S\subseteq K$, $\agr_S=\agr_{S^n}$.
+\item $L^{\mathcal M}_K(f)=\min\{|C|:P_C=f\}$ and $L^{\mathcal M}_K(f;A)=\min\{|C|:C\equiv_Af\}$, over devices $C\in\mathcal M$ over $K$; the latter also for functions $f:A\to K$.
+\item For set-multilinear $f$, \emph{row complexity} is $L^{\mathcal M}_{K,R}(f)=\min\{|C|:\SML_R(P_C)=f\}\le L^{\mathcal M}_K(f)$.
+\item For a form $f$ of degree $D$, $\Lb^{\mathcal M}_K(f)$ is the least $s$ with $f$ in the Zariski closure of $\{(P_C)_{[D]}:C\in\mathcal M\text{ over }\overline K,\ |C|\le s\}$ \cite[Section 1]{OAI-HC}; $\Lb^{\mathcal M}_K(f)\le L^{\mathcal M}_K(f)$, as $C$ with $P_C=f$ has $(P_C)_{[D]}=f$.
+\end{itemize}
+For circuits we drop $\mathcal M$; for ABPs and formulas we write $\mathrm{ABP}$ and $\mathrm{form}$.
+\end{definition}
+
+The bounds quoted below are proved for $\Lb^{\mathcal M}_K$, so hold for $L^{\mathcal M}_K$; their sources do not fix the base of $\log$, and our steps hold for both bases.
+
+\begin{definition}[Ports]\label{def:ports}
+A characteristic $\chi$ \emph{admits ports} if its class $\mathcal X_\chi$ of wire metric spaces \cite[Section 2]{OAI-HC} has an integer $k\ge1$, a constant $C$ and $k$-regular multigraphs $H_t$ with $|V(H_t)|\to\infty$ such that, for all $t$, $(X,\rho)\in\mathcal X_\chi$ and $\phi:V(H_t)\to X$,
+\[
+\mathbb E_{u,v}\big[\rho(\phi(u),\phi(v))^2\big]\le C\,\mathbb E_{\{u,v\}\in E(H_t)}\big[\rho(\phi(u),\phi(v))^2\big],
+\]
+with $u,v$ independent uniform vertices and $\{u,v\}$ a uniform edge: a nonlinear Poincar\'e inequality \cite[Section 1.3]{OAI-HC}, not known to hold or fail for any $\chi$.
+\end{definition}
+
+\begin{theorem}[{\cite[Theorems 1.1 and 12.2]{OAI-HC}}]\label{thm:oai}
+There is an absolute $c>0$ such that for each $\chi$ there are $N_0(\chi)$ and, if $\chi$ admits ports, $\delta_\chi>0$ with the following properties, for every field $K$ of characteristic $\chi$ and for $f=\HC_N$, and $f=\per_N$ if $\chi\ne2$.
+\begin{enumerate}
+\item For $N\ge N_0(\chi)$, $L_K(f)\ge\exp\big(c(\log N)^2/(\log\log N)^2\big)$.
+\item If $\chi$ admits ports, $L_K(f)>2^{N^{\delta_\chi}}$ for all large enough $N$.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[{\cite[Theorem 3.1]{OAI-HC}}]\label{thm:lowdeg}
+There are an absolute integer $a\ge1$ and absolute $c,C>0$ such that for every large even $d$, with $m=\lceil\log_2d\rceil$ and $w=\lceil adm^{3/2}\rceil$, there is $T_d\in\{0,1\}^{[q_0]^d}$ with $w\le\log q_0\le Cw$ and entries computable in time polynomial in $w$, such that $\Lb_K(f_{T_d})\ge\exp(cdw/\sqrt m)$ over every field $K$ whose characteristic does not admit ports.
+\end{theorem}
+
+For a graph $G=(V,E)$ with $E(v)$ the edges at $v$, the \emph{state sum} with $q$ states is $Z_{G,q}=\sum_{a\in[q]^E}\prod_vX_{v,a|_{E(v)}}$, with one row of variables per vertex, and $B_{q,h}=Z_{T_h,q}$ for the complete binary tree $T_h$ with $2^h-1$ vertices.
+
+\begin{theorem}[{\cite[Theorems 4.1, 5.1 and 6.1]{OAI-PTG}}]\label{thm:ptg}
+There are absolute $c_{\mathrm g},c_{\mathrm b},c_{\mathrm t}>0$ such that for every field $K$, all large $q$ and $w=\log q$:
+\begin{enumerate}
+\item for the $r\times r$ grid $G$ with $r\ge2$ and $r^2\le(\log q)^{1/3}$, $\Lb_K(Z_{G,q})\ge q^{c_{\mathrm g}\sqrt r}$;
+\item for all large $h$ with $2^h-1\le(\log q)^{1/3}$, $\Lb^{\mathrm{ABP}}_K(B_{q,h})\ge q^{c_{\mathrm b}\sqrt h}$;
+\item for a tree $G$ on $d$ vertices with $2\le d\le w^{1/3}$, $\Lb^{\mathrm{form}}_K(Z_{G,q})\ge q^{c_{\mathrm t}\log d}$.
+\end{enumerate}
+\end{theorem}
+
+A spectral point on a finite set $V$ of parties over $F$ is a function $\varphi\ge0$ on tensors with one index per party, multiplicative, with $\varphi(1)=1$ and $\varphi(s)\le\sum_j\varphi(t_j)$ when $s=\sum_js_j$ with $s_j$ a restriction of $t_j$ \cite{Str88}, \cite[Definition 2.1]{CL-VPVNP}.
+It induces a pseudometric $d_\varphi$ with $\varphi(\langle q\rangle_{uv})=q^{d_\varphi(u,v)}$ for the identity $\langle q\rangle_{uv}$; prices are pointwise limits of their multiples \cite[Section 2]{CL-VPVNP}.
+
+\begin{definition}[{Flat and contracting fields \cite[Definitions 2.1 and D.1]{CL-VPVNP}}]\label{def:flat}
+$F$ is \emph{contracting} if there are an integer $\mu\ge2$ and a real $s\ge1$ with $s^2<\mu$ such that, for $V=\mathrm{Mat}_\mu(\F_2)$ and every spectral point $\varphi$ on $V$ over $F$,
+\[
+\mathbb E_{a,W:\,\mathrm{rk}\,W=\mu}\,d_\varphi(a,a+W)^2\ \le\ s^2\,\mathbb E_{a,W:\,\mathrm{rk}\,W=1}\,d_\varphi(a,a+W)^2,
+\]
+with $a,W\in V$.
+$F$ is \emph{flat} if every finite subset of every Euclidean space is a price over $F$.
+\end{definition}
+
+Every field is flat or contracting \cite[Theorem 2.2]{CL-VPVNP}, and which holds is not known for any field.
+The complete-network polynomial $f_{k,l}=\sum_\sigma\prod_{a=1}^kx_{a,\sigma_a}$ sums over the assignments $\sigma$ of strings in $\cube l$ to the edges of the complete graph on $[k]$, with $\sigma_a$ the restriction to the edges at $a$; it is set-multilinear for its $k$ blocks of $2^{(k-1)l}$ variables.
+
+\begin{proposition}[{\cite[Proposition E.10]{CL-VPVNP}}]\label{thm:flat}
+If $F$ is flat, $k\ge2$ and $l\ge100\sqrt k$, then $L_F(f_{k,l})\ge2^{lk^{3/2}/16}$.
+\end{proposition}
+
+\section{Main results}\label{sec:main}
+
+The first result transfers every lower bound for computing to agreement on a large fraction.
+
+\begin{theorem}[General form]\label{thm:gen}
+Let $f\in K[x_1,\ldots,x_n]$ with $\deg f=D$, and let $S=S_1\times\cdots\times S_n$ with finite nonempty $S_i\subseteq K$.
+For every circuit $C$ over $K$,
+\[
+\agr_S(C,f)>\frac{\max(\deg C,D)}{\min_i|S_i|}\quad\Longrightarrow\quad P_C=f\ \text{ and }\ |C|\ge L_K(f).
+\]
+\end{theorem}
+
+Over finite fields this reaches every fixed agreement rate (Section~\ref{sec:avg}).
+
+\begin{theorem}[Finite fields, every agreement rate]\label{thm:ff}
+For every prime $p$, $\alpha\in(0,1]$, integer $d\ge1$ and $N\ge N_0(p)$, put $k_0=\lfloor\log_p(\max(d,N)/\alpha)\rfloor+1$.
+For every $k\ge k_0$, $q=p^k$ and circuit $C$ over $\F_q$,
+\[
+\deg C\le d\ \text{ and }\ \agr_{\F_q}(C,\HC_N)\ge\alpha\quad\Longrightarrow\quad|C|\ge\exp\big(c(\log N)^2/(\log\log N)^2\big),
+\]
+and the same holds for $\per_N$ when $p\ne2$.
+\end{theorem}
+
+On the Boolean cube, agreement on $\Ole$ fixes the set-multilinear part, so row complexity bounds every device of output degree at most $d$ (Section~\ref{sec:atcap}).
+
+\begin{theorem}[Transfer to the cube]\label{thm:transfer}
+Let $f$ be set-multilinear for rows $R_1,\ldots,R_d$ and $P\in K[x_1,\ldots,x_n]$ with $P(z)=f(z)$ for all $z\in\Ole$.
+Then $\SML_R(\mathrm{ml}(P))=f$, and $\SML_R(P)=f$ if $\deg P\le d$.
+So every device $C\in\mathcal M$ over $K$ with $\deg C\le d$ and $C\equiv_{\Ole}f$ satisfies $|C|\ge L^{\mathcal M}_{K,R}(f)$.
+\end{theorem}
+
+Above the cap, a simulation recovers a device for the set-multilinear part at a cost exponential in the excess degree $e$ (Section~\ref{sec:abovecap}).
+
+\begin{theorem}[Excess-degree simulation]\label{thm:excess}
+Let $R_1,\ldots,R_d$ be rows among $n\ge2$ variables and $e\ge0$ an integer, and let $C$ be a device with $\deg C\le d+e$.
+There is a device $C'$ of the same model with $\SML_R(P_{C'})=\SML_R(\mathrm{ml}(P_C))$ and
+\begin{enumerate}
+\item $|C'|\le2^{4e+2}n^e(|C|+e+1)$ for circuits over $K$;
+\item $|C'|\le2^{2e+2}n^e(|C|+e+1)$ for ABPs over $K$;
+\item $|C'|\le4\big(n(d+e+1)\big)^e(|C|+e+1)$ for formulas over a field $K'$ with $|K'|\ge d+e+1$.
+\end{enumerate}
+\end{theorem}
+
+The two theorems give cube lower bounds for all quoted witnesses (Section~\ref{sec:abovecap}).
+Below, $\Gamma$ is a device of the indicated model with $\deg\Gamma\le d+e$ and $\Gamma\equiv_{\Ole}f$, where $d$ is the number of rows of $f$ and $e\ge0$ is an integer.
+Items~1 and~2 are conditional, since no field is known to lack ports or to be flat; items~3--5 hold over every field.
+
+\begin{corollary}[Witnesses at and above the cap]\label{cor:witness}
+\leavevmode
+\begin{enumerate}
+\item $f=f_{T_d}$, circuits over $K$ without ports, $d$ large even: $|\Gamma|\ge\exp(cdw/\sqrt m)$ if $e=0$, and $|\Gamma|\ge\exp(cdw/(3\sqrt m))$ if $e\le cd/(4C\sqrt m)$.
+\item $f=f_{k,l}$, circuits over flat $K$, $k\ge2$, $l\ge100\sqrt k$, $d=k$: $|\Gamma|\ge2^{lk^{3/2}/16}$ if $e=0$, and $|\Gamma|+e+1\ge2^{lk^{3/2}/32-2}$ if $e\le\sqrt k/40$.
+\item $f=Z_{G,q}$ for the grid of Theorem~\ref{thm:ptg}, circuits over any $K$: $|\Gamma|\ge q^{c_{\mathrm g}\sqrt r}$ if $e=0$, and $|\Gamma|+e+1\ge q^{c_{\mathrm g}\sqrt r/2}/4$ if $q\ge16r^2$ and $e\le c_{\mathrm g}\sqrt r/10$.
+\item $f=B_{q,h}$ as in Theorem~\ref{thm:ptg}, ABPs over any $K$: $|\Gamma|\ge q^{c_{\mathrm b}\sqrt h}$ if $e=0$, and $|\Gamma|+e+1\ge q^{c_{\mathrm b}\sqrt h/2}/4$ if $e\le c_{\mathrm b}\sqrt h/10$.
+\item $f=Z_{G,q}$ for a tree of Theorem~\ref{thm:ptg} of maximum degree $\Delta$, formulas over any $K$: $|\Gamma|\ge q^{c_{\mathrm t}\log d}$ if $e=0$, and $|\Gamma|+e+1\ge q^{c_{\mathrm t}\log d/2}/4$ if $e\le c_{\mathrm t}\log d/(2(\Delta+1))$.
+\end{enumerate}
+\end{corollary}
+
+Since $\Ole\subseteq\cube n$, all bounds hold for agreement on the whole cube.
+In terms of the number $n$ of variables, item~1 gives $\exp(\Omega((\log n)^2/(\log\log n)^2))$ at degree $d=\Theta(\log n/(\log\log n)^{3/2})$ (Section~\ref{sec:abovecap}) and allows degree $d+\Theta(d/\sqrt{\log d})$.
+The next theorem shows that, for state sums, no argument using agreement only through $\SML_R(\mathrm{ml}(P_C))=f$ and a degree bound passes degree $d+|E|$.
+
+\begin{theorem}[Easy agreement at degree $d+|E|$]\label{thm:capsharp}
+Let $G=(V,E)$ be a simple graph of maximum degree $\Delta$ with oriented edges, $Z=Z_{G,q}$, rows $R_v=\{X_{v,a}:a\in[q]^{E(v)}\}$ and $n=\sum_v|R_v|$.
+For an edge from $v$ to $u$ and $\sigma\in[q]$, put $U_{u,v,\sigma}=\sum_{b\in[q]^{E(u)},\,b_{vu}=\sigma}X_{u,b}$ and
+\[
+F=\prod_{v\in V}\ \sum_{a\in[q]^{E(v)}}X_{v,a}\prod_{(v\to u)\in E}U_{u,v,a_{vu}}.
+\]
+Then, over every field $K$, $F\equiv_{\Ole}Z$, $\deg F=|V|+|E|$ and $L_K(F)\le(\Delta+1)n+|V|$.
+\end{theorem}
+
+Over $\F_2$, the grid item gives a language in $\oplus\mathsf P$ whose circuits of the least possible output degree have size $n^{\Omega((\log n)^{1/12})}$ (Theorem~\ref{thm:parity}).
+If a prime $p$ admits ports, $U_n^*\bmod p$ (Definition~\ref{def:bitnet}) needs Boolean circuits of size $n^{1+\delta_p}/20$, with $\delta_p$ from Theorem~\ref{thm:batches}, which gives a dichotomy for every $p$ (Theorem~\ref{thm:dichotomy}); no prime is known to admit ports.
+Without a degree cap the cube question for $\HC_N$ is a Boolean counting question (Section~\ref{sec:count}).
+
+\begin{theorem}[Counting is the cube question]\label{cor:gap}
+For a fixed prime $p$, $\LB(h_{N,p})$ is bounded by a polynomial in $N$ if and only if $L_{\F_p}(\HC_N;\cube{N\times N})$ is.
+For $N\ge N_0(p)$, every circuit $C$ over $\F_p$ with $C\equiv_{\cube{N\times N}}\HC_N$ and $P_C$ multilinear has $|C|\ge\exp\big(c(\log N)^2/(\log\log N)^2\big)$.
+\end{theorem}
+
+The projection from the witnesses to $\HC_M$ cannot be carried out in row complexity, since $\HC_M$ and $\per_M$ have small row complexity (Section~\ref{sec:count}).
+
+\begin{theorem}[Walk and clow polynomials]\label{prop:walk}
+Over every field $K$, with the rows of the matrix $X$: $Q_M=(X^M)_{11}$ is a form of degree $M$ with $\SML_R(Q_M)=\HC_M$ and $L_K(Q_M)\le2M^3$, and some form $C_M$ of degree $M$ has $\SML_R(C_M)=\per_M$ and $L_K(C_M)=O(M^4)$.
+So $L_{K,R}(\HC_M)\le2M^3$ and $L_{K,R}(\per_M)=O(M^4)$.
+\end{theorem}
+
+\section{Average case and finite fields}\label{sec:avg}
+
+Product-set transfer turns formal worst-case lower bounds into average-case bounds whenever the agreement rate exceeds the Schwartz--Zippel threshold; sparse graphs keep the hardness with at most $3N$ variables.
+
+\begin{lemma}[Agreement forces identity]\label{lem:agree}
+Let $P,Q\in K[y_1,\ldots,y_M]$ have degree at most $D$, and let $S=S_1\times\cdots\times S_M$ with finite nonempty $S_i\subseteq K$.
+If $\Pr_{a\sim U(S)}[P(a)=Q(a)]>D/\min_i|S_i|$, then $P=Q$.
+\end{lemma}
+\begin{proof}
+It suffices that a nonzero $R$ of degree at most $D$ vanishes on at most a $D/\min_i|S_i|$ fraction of $S$; this is the Schwartz--Zippel lemma \cite{DL78,Zip79,Sch80} on a grid, and we prove it by induction on $M$.
+Write $R=\sum_{j\le t}y_M^jR_j$ with $R_t\ne0$, so $\deg R_t\le D-t$.
+
+If $R_t(a')\ne0$ for $a'\in S_1\times\cdots\times S_{M-1}$, then $R(a',y_M)$ is a nonzero polynomial of degree $t$ and has at most $t$ roots in $S_M$.
+By induction, $R_t(a')=0$ for at most a $(D-t)/\min_{i<M}|S_i|$ fraction of the $a'$ (none if $M=1$), so
+\[
+\Pr[R=0]\ \le\ \frac{D-t}{\min_i|S_i|}+\frac t{|S_M|}\ \le\ \frac D{\min_i|S_i|}.
+\]
+Apply this to $R=P-Q$.
+\end{proof}
+
+\begin{restated}{Theorem~\ref{thm:gen}}{General form}
+Let $f\in K[x_1,\ldots,x_n]$ with $\deg f=D$, and let $S=S_1\times\cdots\times S_n$ with finite nonempty $S_i\subseteq K$.
+For every circuit $C$ over $K$,
+\[
+\agr_S(C,f)>\frac{\max(\deg C,D)}{\min_i|S_i|}\quad\Longrightarrow\quad P_C=f\ \text{ and }\ |C|\ge L_K(f).
+\]
+\end{restated}
+\begin{proof}
+By Lemma~\ref{lem:agree} with $P=P_C$, $Q=f$ and the degree bound $\max(\deg C,D)$, it holds that $P_C=f$, and thus $|C|\ge L_K(f)$.
+\end{proof}
+
+\begin{corollary}[Permanent and Hamiltonian cycle on average]\label{cor:main}
+Let $K$ have characteristic $\chi$, let $S\subseteq K$ be finite, let $f=\HC_N$, or $f=\per_N$ if $\chi\ne2$, and let $C$ be a circuit with $\agr_S(C,f)>\max(\deg C,N)/|S|$.
+Then $|C|\ge\exp\big(c(\log N)^2/(\log\log N)^2\big)$ if $N\ge N_0(\chi)$.
+If $\chi$ admits ports, then $|C|>2^{N^{\delta_\chi}}$ for all large $N$, and so, for every fixed $k\ge1$, $|C|>2^{(\log_2N)^k}$ for all large $N$.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:gen}, $|C|\ge L_K(f)$, and Theorem~\ref{thm:oai} applies.
+The last claim holds since $N^{\delta_\chi}\ge(\log_2N)^k$ for all large $N$.
+\end{proof}
+
+The bounds also hold on sparse graphs.
+For a directed graph $G$ on $[N]$, $\HC(G)$ is the sum, over the Hamiltonian cycles $\sigma$ of $G$, of $\prod_ix_{i\sigma(i)}$ in one variable $x_{ij}$ for each arc $(i,j)$ of $G$; for a bipartite graph $B$ with $N$ vertices on each side, $\per(B)$ is the same sum over the perfect matchings of $B$.
+
+\begin{corollary}[Sparse average case]\label{cor:sparse}
+Let $\chi$ be a characteristic.
+For all large $N$ there are a directed graph $G_N$ of order $N$ with in- and out-degree at most $3$ and, if $\chi\ne2$, a bipartite graph $B_N$ of degree at most $3$ with $N$ vertices on each side, with the following property over every field $K$ of characteristic $\chi$, for $f=\HC(G_N)$, and $f=\per(B_N)$ if $\chi\ne2$, in at most $3N$ variables.
+Every circuit $C$ over $K$ with $\agr_S(C,f)>\max(\deg C,N)/|S|$ for a finite $S\subseteq K$ has $|C|\ge\exp\big(c(\log N)^2/(\log\log N)^2\big)$, and, if $\chi$ admits ports, $|C|>2^{N^{\epsilon_\chi}}$ for some $\epsilon_\chi>0$.
+\end{corollary}
+\begin{proof}
+By \cite[Corollary 3.5]{OAI-HC}, the bounds of Theorem~\ref{thm:oai} hold for $\Lb_K(f)$, hence for $L_K(f)$, on such graphs at every large $N$, with one variable per arc or edge.
+So $f$ is a nonzero form of degree $N$, and Theorem~\ref{thm:gen} gives $P_C=f$.
+\end{proof}
+
+The graphs $G_N$ and $B_N$ depend on whether $\chi$ admits ports, which is not decided, so they are not one explicit family for all $\chi$.
+
+
+Without ports, $\exp\big(c(\log N)^2/(\log\log N)^2\big)<2^{(\log_2N)^2}$, so quasi-polynomial size $2^{(\log N)^{O(1)}}$ is not excluded.
+
+\begin{restated}{Theorem~\ref{thm:ff}}{Finite fields, every agreement rate}
+For every prime $p$, $\alpha\in(0,1]$, integer $d\ge1$ and $N\ge N_0(p)$, put $k_0=\lfloor\log_p(\max(d,N)/\alpha)\rfloor+1$.
+For every $k\ge k_0$, $q=p^k$ and circuit $C$ over $\F_q$,
+\[
+\deg C\le d\ \text{ and }\ \agr_{\F_q}(C,\HC_N)\ge\alpha\quad\Longrightarrow\quad|C|\ge\exp\big(c(\log N)^2/(\log\log N)^2\big),
+\]
+and the same holds for $\per_N$ when $p\ne2$.
+\end{restated}
+\begin{proof}
+Let $k\ge k_0$ and $q=p^k$.
+Then $q\ge p^{k_0}>\max(d,N)/\alpha$, so
+\[
+\agr_{\F_q}(C,\HC_N)\ge\alpha>\max(d,N)/q\ge\max(\deg C,N)/q.
+\]
+Apply Corollary~\ref{cor:main} with $K=S=\F_q$; the threshold $N_0(p)$ does not depend on $k$.
+\end{proof}
+
+For example, if $2^k>N^3$, every circuit $C$ over $\F_{2^k}$ with $\deg C\le N^2$ and $\agr_{\F_{2^k}}(C,\HC_N)>1/N$ has $P_C=\HC_N$.
+The degree hypothesis is needed: over $\F_q$ every function $\F_q^{N\times N}\to\F_q$ has a circuit of formal degree at most $N^2(q-1)$, for which the threshold exceeds one.
+
+\paragraph{A lower-bound procedure.}
+Theorem~\ref{thm:ff} gives the following procedure on input a prime $p$, a rational $\alpha\in(0,1]$ and integers $d\ge1$, $N\ge N_0(p)$.
+\begin{enumerate}
+\item Compute $B=\max(d,N)/\alpha$ exactly as a rational number.
+\item Compute the least integer $k_0$ with $p^{k_0}>B$, by repeated multiplication by $p$.
+\item Output $k_0$ and the bound $\exp\big(c(\log N)^2/(\log\log N)^2\big)$, valid for $\F_{p^k}$, $k\ge k_0$, by Theorem~\ref{thm:ff}.
+\end{enumerate}
+With $\mathrm{size}(\alpha)$ the bit length of the numerator and denominator of $\alpha$, steps 1 and 2 take $O(\log_pB)$ multiplications of integers of $O(\log B+\mathrm{size}(\alpha))$ bits.
+The constants $c,N_0(p)$ are not explicit in Theorem~\ref{thm:oai}, so step 3 outputs a formula in $c$.
+
+\section{The Boolean cube}\label{sec:cube}
+
+On the cube, agreement fixes the multilinear part of the output; at output degree at most $d$ this is the set-multilinear part, and above it we simulate.
+
+\subsection{At the degree cap}\label{sec:atcap}
+
+We prove Theorem~\ref{thm:transfer} and its consequence for contracting fields.
+
+\begin{lemma}[Multilinear agreement {\cite[Section 1.2]{FKS16}}]\label{lem:ml}
+A multilinear polynomial in $K[y_1,\ldots,y_M]$ that vanishes on $\cube M$ is zero.
+So if $f$ is multilinear and $P(a)=f(a)$ for all $a\in\cube M$, then $\mathrm{ml}(P)=f$.
+\end{lemma}
+\begin{proof}
+Write the polynomial as $y_MQ_1+Q_0$ with $Q_0,Q_1$ free of $y_M$.
+Setting $y_M=0$ and then $y_M=1$ shows that $Q_0$ and $Q_1$ vanish on $\cube{M-1}$, and induction on $M$ gives $Q_0=Q_1=0$.
+For the second claim, $\mathrm{ml}(P)-f$ is multilinear and vanishes on $\cube M$.
+\end{proof}
+
+\begin{restated}{Theorem~\ref{thm:transfer}}{Transfer to the cube}
+Let $f$ be set-multilinear for rows $R_1,\ldots,R_d$ and $P\in K[x_1,\ldots,x_n]$ with $P(z)=f(z)$ for all $z\in\Ole$.
+Then $\SML_R(\mathrm{ml}(P))=f$, and $\SML_R(P)=f$ if $\deg P\le d$.
+So every device $C\in\mathcal M$ over $K$ with $\deg C\le d$ and $C\equiv_{\Ole}f$ satisfies $|C|\ge L^{\mathcal M}_{K,R}(f)$.
+\end{restated}
+\begin{proof}
+Write $P=\sum_\alpha c_\alpha x^\alpha$.
+Then $P(\mathbf 1_S)=\sum_{\mathrm{supp}(\alpha)\subseteq S}c_\alpha$, and M\"obius inversion over subsets gives, for every $T\subseteq[n]$,
+\[
+[x^T]\,\mathrm{ml}(P)=\sum_{\mathrm{supp}(\alpha)=T}c_\alpha=\sum_{S\subseteq T}(-1)^{|T\setminus S|}P(\mathbf 1_S).
+\]
+The same holds for $f=\mathrm{ml}(f)$.
+If $x^T$ has exactly one variable from each row and no other, every $\mathbf 1_S$ with $S\subseteq T$ lies in $\Ole$, so $[x^T]\,\mathrm{ml}(P)=[x^T]f$, that is, $\SML_R(\mathrm{ml}(P))=f$.
+
+If $\deg P\le d=|T|$, the only $\alpha$ with support $T$ and $c_\alpha\ne0$ is $\mathbf 1_T$, so $\SML_R(\mathrm{ml}(P))=\SML_R(P)$.
+For a device $C$, apply this to $P=P_C$: then $C$ is one of the devices in the definition of $L^{\mathcal M}_{K,R}(f)$.
+\end{proof}
+
+The first equality needs no degree cap, since multilinearization is determined by Boolean values.
+The second needs it: extra powers collapse on the cube and can hide row coefficients.
+
+Over $\F_2$, with $+,-$ read as XOR and $\times$ as AND, circuits $C$ with $C\equiv_{\cube n}f$ are exactly Boolean circuits with XOR and AND gates of fan-in two and the constant $1$ computing $f|_{\cube n}$; only their output degree is bounded.
+
+\paragraph{Contracting fields.}
+The contracting case gives a bound at code points, which form a subset of the cube.
+We follow \cite[Theorems G.2, K.6 and K.7, Lemmas K.2 and K.3]{CL-VPVNP}; the objects $A$, $\theta$, words, trees $z$ of size $|z|$, $\mathrm{pv}_\theta(z)$, plainness at a scale and accelerators are those of that paper and are not restated.
+\begin{itemize}
+\item Words are over a two-letter alphabet, with one variable $y_{(i,b)}$ for each place $0\le i<n$ and each letter or end mark $b$.
+\item The code of a word $u$ of fewer than $n$ letters is the point of $\cube{3n}$ with $y_{(i,u_i)}=1$ for $i<|u|$, $y_{(|u|,\dashv)}=1$ and all other coordinates $0$; $\mathrm{code}\,z$ is the code of the word of $z$.
+\item A circuit of that paper counts inputs and constants as gates and has no subtraction.
+\end{itemize}
+
+\begin{corollary}[Contracting fields, at code points; conditional]\label{cor:contr}
+Let $K$ be contracting.
+There are a finitely generated subring $A\subseteq K$, a function $\theta$ from words to $A$, an integer $H\ge32$ and constants $C,v_0$ such that for all $v\ge\max(v_0,5)$ and $a\ge0$ with $(\log_2v)^{C(a+1)}\le v$, with $n=v^{H-32}+1$ and $Z_v$ the trees $z$ with $|z|\le v^{H-32}$ that are plain for $\theta$ at scale $v^H$, every circuit $\Phi$ over $K$ in the $3n$ variables $y_{(i,b)}$ with $|\Phi|\le v^a$ and $\deg\Phi\le n$ has some $z\in Z_v$ with $P_\Phi(\mathrm{code}\,z)\ne\mathrm{pv}_\theta(z)$.
+\end{corollary}
+\begin{proof}
+The data $A$, $\theta$, $H$, $v_0$ are those of Theorems G.2 and K.7 there.
+Let $C_3,C_6\ge1$ be the constants of Lemma K.3 and Theorem K.6, and put $C=2C_3C_6$.
+Assume by way of contradiction that $P_\Phi(\mathrm{code}\,z)=\mathrm{pv}_\theta(z)$ for all $z\in Z_v$.
+
+Replacing $x-y$ by $x+(-1)\cdot y$ and counting inputs and constants gives a circuit of that paper with at most $4|\Phi|+1\le v^{a+1}$ gates, since $v\ge5$.
+Lemma K.3 with $a+1$ in place of $a$ requires $(\log_2v)^{C_3(a+1)}\le v$ and gives an accelerator of size $v^{a'}$, $a'=C_3(a+2)$; it uses $\Phi$ only through its size, $\deg\Phi\le n$ and the values at the points $\mathrm{code}\,z$.
+
+Theorem K.6 excludes such an accelerator when $(\log_2v)^{C_6a'}\le v$.
+Since $a+2\le2(a+1)$, both requirements follow from $(\log_2v)^{C(a+1)}\le v$.
+\end{proof}
+
+The data $A,\theta$ come from a duality argument and are not explicit.
+Since every field is flat or contracting, Corollary~\ref{cor:witness}(2) or Corollary~\ref{cor:contr} holds over every field, for two different families; this gives no single explicit family with a cube bound over every field.
+
+\subsection{Above the degree cap}\label{sec:abovecap}
+
+If the output degree is $d+e$, a simulation extracts the row component at a cost that grows roughly as $n^e$, so it helps only while $e$ is small compared with the logarithm of the lower bound.
+We prove Theorem~\ref{thm:excess}, derive Corollary~\ref{cor:witness} from it and from the row forms of the quoted bounds, and prove Theorem~\ref{thm:capsharp}.
+
+\begin{restated}{Theorem~\ref{thm:excess}}{Excess-degree simulation}
+Let $R_1,\ldots,R_d$ be rows among $n\ge2$ variables and $e\ge0$ an integer, and let $C$ be a device with $\deg C\le d+e$.
+There is a device $C'$ of the same model with $\SML_R(P_{C'})=\SML_R(\mathrm{ml}(P_C))$ and
+\begin{enumerate}
+\item $|C'|\le2^{4e+2}n^e(|C|+e+1)$ for circuits over $K$;
+\item $|C'|\le2^{2e+2}n^e(|C|+e+1)$ for ABPs over $K$;
+\item $|C'|\le4\big(n(d+e+1)\big)^e(|C|+e+1)$ for formulas over a field $K'$ with $|K'|\ge d+e+1$.
+\end{enumerate}
+\end{restated}
+\begin{proof}
+Put $P=P_C$.
+For $j\in R_1\times\cdots\times R_d$, the coefficient of $\prod_rx_{r,j_r}$ in $\SML_R(\mathrm{ml}(P))$ is the sum of the coefficients of $P$ at the $\prod_rx_{r,j_r}^{m_r}$ with $m\in\mathbb Z_{\ge1}^d$, and $|m|\le d+e$.
+Write $\beta=m-\mathbf 1$, so $|\beta|\le e$, and $S=\mathrm{supp}(\beta)$.
+
+For each such $\beta$ and $j_S\in\prod_{r\in S}R_r$, put $y_r=x_{r,j_r}$ for $r\in S$, write $P=\sum_\gamma y_S^\gamma P_\gamma$ with $P_\gamma$ free of $y_S$, and let $Q_{\beta,j_S}=P_m$ with $m_r=\beta_r+1$.
+A monomial $\nu$ of $Q_{\beta,j_S}$ gives $\prod_{r\in S}y_r\cdot\nu$, which has one variable from each row and no other exactly when $\nu=\prod_{r\notin S}x_{r,j_r}$.
+So $\SML_R\big(\prod_{r\in S}y_r\cdot Q_{\beta,j_S}\big)$ collects the coefficients of $P$ at the monomials $\prod_rx_{r,j_r}^{1+\beta_r}$ whose variables in the rows of $S$ are $y_S$.
+
+Different pairs $(\beta,j_S)$ collect different monomials, so
+\[
+P'=\sum_{(\beta,j_S)}\ \prod_{r\in S}y_r\cdot Q_{\beta,j_S}\qquad\text{satisfies}\qquad\SML_R(P')=\SML_R(\mathrm{ml}(P)).
+\]
+The map $(\beta,j_S)\mapsto\prod_{r\in S}x_{r,j_r}^{\beta_r}$ is injective into monomials of degree $|\beta|$, so there are at most $\sum_{k\le e}n^k\le2n^e$ pairs.
+
+(i): Replace each gate $g$ by its components $g_\gamma$, the coefficients of $y_S^\gamma$, for $\gamma\le m$; others never contribute, since exponents add at products.
+There are $c=\prod_{r\in S}(m_r+1)\le4^{|\beta|}$ components, since $m_r+1\le2^{m_r}$ and $\sum_{r\in S}m_r\le2|\beta|$.
+A sum gate becomes $c$ gates, and a product gate at most $c^2$ products and $c^2$ sums, via $g_\gamma=\sum_{\gamma_1+\gamma_2=\gamma}(g_1)_{\gamma_1}(g_2)_{\gamma_2}$.
+
+The input $y_r$ has the single component $1$ at $\gamma=\mathbf 1_r$, and other inputs have only $\gamma=0$.
+So $Q_{\beta,j_S}$ has a circuit of at most $2\cdot16^e|C|$ gates, and the factor $\prod_{r\in S}y_r$ costs at most $e$ gates.
+Summing over the pairs, $|C'|\le2n^e\big(2\cdot16^e|C|+e+1\big)\le2^{4e+2}n^e(|C|+e+1)$.
+
+(ii): Copy each vertex once for each $\gamma\le m$.
+An edge with label $l'+\sum_{r\in S}\lambda_ry_r$, $l'$ free of $y_S$, becomes edges from each copy $\gamma$ to the copy $\gamma$ with label $l'$ and to the copy $\gamma+\mathbf 1_r$ with label $\lambda_r$, when these exist.
+The paths from copy $0$ of the source to copy $m$ of the sink compute $Q_{\beta,j_S}$, with at most $4^e|C|$ vertices.
+Append a path of $|S|\le e$ edges labelled $y_r$, and identify the sources and the sinks of the at most $2n^e$ ABPs; so $|C'|\le2n^e(4^e|C|+e)\le2^{2e+2}n^e(|C|+e+1)$.
+
+(iii): Each $y_r$ has degree at most $d+e$ in $P$; fix distinct $\alpha_0,\ldots,\alpha_{d+e}\in K'$.
+By Lagrange interpolation in each $y_r$, $Q_{\beta,j_S}$ is a fixed $K'$-linear combination of the $(d+e+1)^{|S|}$ polynomials obtained by setting $y_S$ to points of $\{\alpha_0,\ldots,\alpha_{d+e}\}^S$, each computed by a copy of $C$.
+So $Q_{\beta,j_S}\prod_{r\in S}y_r$ has a formula of at most $(d+e+1)^e(|C|+2)+e$ gates, and the sum has at most $2n^e(d+e+1)^e(|C|+e+2)\le4\big(n(d+e+1)\big)^e(|C|+e+1)$.
+\end{proof}
+
+Theorem~\ref{thm:excess} replaces an earlier direct decomposition with rows shared across a cut, which lost a factor $q_0^e$ in rank inside the proof of Theorem~\ref{thm:lowdeg}; it gives the same range of $e$ and applies to every witness.
+
+\begin{corollary}[Transfer above the cap]\label{cor:excess}
+Let $f$ be set-multilinear for rows $R_1,\ldots,R_d$ among $n\ge2$ variables, $e\ge0$, and $C$ a device with $\deg C\le d+e$ and $C\equiv_{\Ole}f$.
+Then $|C|+e+1$ is at least $L_{K,R}(f)/(2^{4e+2}n^e)$ for circuits over $K$, $L^{\mathrm{ABP}}_{K,R}(f)/(2^{2e+2}n^e)$ for ABPs over $K$, and $L^{\mathrm{form}}_{K',R}(f)/(4(n(d+e+1))^e)$ for formulas over $K$, for every field $K'\supseteq K$ with $|K'|\ge d+e+1$.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:transfer}, $\SML_R(\mathrm{ml}(P_C))=f$, and Theorem~\ref{thm:excess} gives $C'$ with $\SML_R(P_{C'})=f$; a formula over $K$ is a formula over $K'$.
+\end{proof}
+
+The quoted bounds hold for row complexity, since their proofs read the device only through $\SML_R(P_C)$.
+\begin{itemize}
+\item The proof of Theorem~\ref{thm:lowdeg} reads a circuit $C$ only through \cite[Lemma 3.3]{OAI-HC}: for $d\ge4$, the coefficient tensor $T$ of $\SML_R(P_C)$ is $\sum_{U\in\mathcal U}T_U$ with $\rk_U(T_U)\le2^{O(d)}(|C|+1)$, over a set $\mathcal U$ of balanced cuts with at most one of $U,[d]\setminus U$. So $L_{K,R}(f_{T_d})\ge\exp(cdw/\sqrt m)$.
+\item Valiant's classes $\mathsf{VF}\subseteq\mathsf{VBP}\subseteq\mathsf{VP}\subseteq\mathsf{VNP}$ are the families of polynomials of polynomial degree with polynomial-size formulas, ABPs and circuits, and the families $f_n(x)=\sum_{e\in\cube{m(n)}}g_n(x,e)$ with $(g_n)\in\mathsf{VP}$ and $m$ polynomial \cite{Val79}, \cite[Sections 2.1, 2.2, 2.5 and 2.6, Definitions 2.9 and 2.25]{BCS24}. Such $(f_n)$ is in \emph{uniform} $\mathsf{VNP}$ if a deterministic algorithm constructs the circuits of $g_n$ from $n$ in time polynomial in $n$. By \cite[Corollary 3.2]{OAI-HC}, the $T_d$ give a family $(f_n)$ in uniform $\mathsf{VNP}$ on at most $n$ variables, of degree $d_n=\Theta(\log n/(\log\log n)^{3/2})$, with $L_{K,R}(f_n)\ge\exp\big(\Omega((\log n)^2/(\log\log n)^2)\big)$.
+\item The proofs of Theorem~\ref{thm:ptg} use the device only through the coefficients of $P_C$ with one variable per row, and show that the coefficient tensor of $Z_{G,q}$ is not in the Zariski closure, over $\overline K$, of the coefficient tensors of such sums; formulas are first balanced to logarithmic depth \cite{Bre74}, \cite[Theorem 2.6]{SY10}. So its bounds hold for $L^{\mathcal M}_{K,R}(Z_{G,q})$.
+\item The proof of Proposition~\ref{thm:flat} uses the circuit only through a sum of at most $2^k$ products across balanced sets of the coefficients with one variable per block. The number $\lambda$ of products per set enters as $(2\eta+\delta)\log\lambda$ in its equation (E.2), with $\eta,\delta$ parameters of that proof, and it yields $\log\lambda\ge lk^{3/2}/14$. In our model $\lambda\le3|C|$ and $lk^{3/2}\ge400$, so $L_{F,R}(f_{k,l})\ge2^{lk^{3/2}/16}$.
+\end{itemize}
+
+\begin{restated}{Corollary~\ref{cor:witness}}{Witnesses at and above the cap}
+\leavevmode
+\begin{enumerate}
+\item $f=f_{T_d}$, circuits over $K$ without ports, $d$ large even: $|\Gamma|\ge\exp(cdw/\sqrt m)$ if $e=0$, and $|\Gamma|\ge\exp(cdw/(3\sqrt m))$ if $e\le cd/(4C\sqrt m)$.
+\item $f=f_{k,l}$, circuits over flat $K$, $k\ge2$, $l\ge100\sqrt k$, $d=k$: $|\Gamma|\ge2^{lk^{3/2}/16}$ if $e=0$, and $|\Gamma|+e+1\ge2^{lk^{3/2}/32-2}$ if $e\le\sqrt k/40$.
+\item $f=Z_{G,q}$ for the grid of Theorem~\ref{thm:ptg}, circuits over any $K$: $|\Gamma|\ge q^{c_{\mathrm g}\sqrt r}$ if $e=0$, and $|\Gamma|+e+1\ge q^{c_{\mathrm g}\sqrt r/2}/4$ if $q\ge16r^2$ and $e\le c_{\mathrm g}\sqrt r/10$.
+\item $f=B_{q,h}$ as in Theorem~\ref{thm:ptg}, ABPs over any $K$: $|\Gamma|\ge q^{c_{\mathrm b}\sqrt h}$ if $e=0$, and $|\Gamma|+e+1\ge q^{c_{\mathrm b}\sqrt h/2}/4$ if $e\le c_{\mathrm b}\sqrt h/10$.
+\item $f=Z_{G,q}$ for a tree of Theorem~\ref{thm:ptg} of maximum degree $\Delta$, formulas over any $K$: $|\Gamma|\ge q^{c_{\mathrm t}\log d}$ if $e=0$, and $|\Gamma|+e+1\ge q^{c_{\mathrm t}\log d/2}/4$ if $e\le c_{\mathrm t}\log d/(2(\Delta+1))$.
+\end{enumerate}
+\end{restated}
+\begin{proof}
+For $e=0$, apply Theorem~\ref{thm:transfer} with these row-complexity bounds.
+For $e>0$, apply Corollary~\ref{cor:excess}; the row of a vertex $v$ of a state sum has $q^{\deg v}$ variables.
+
+(1): Here $n=dq_0$, $C\ge1$ and $\ln q_0\le Cw$ for either base, and $d\le w$, so $\ln n\le2Cw$.
+So $\ln(2^{4e+2}n^e)\le2Cwe+3e+2\le cdw/(2\sqrt m)+cdw/(10\sqrt m)$ for large $d$.
+Thus $|\Gamma|+e+1\ge\exp(0.4\,cdw/\sqrt m)$, and $e+1\le d$ gives $|\Gamma|\ge\exp(cdw/(3\sqrt m))$ for large $d$.
+
+(2): Here $\log_2n=\log_2k+(k-1)l\le kl$ and $kl\ge16$, so $4e+2+e\log_2n\le lk^{3/2}/32+2$ for $e\le\sqrt k/40$.
+
+(3): Here $n\le r^2q^4$, so $16n\le q^5$ for $q\ge16r^2$, and $2^{4e+2}n^e=4(16n)^e\le4q^{c_{\mathrm g}\sqrt r/2}$.
+
+(4): Here degrees are at most $3$, so $4n\le4\cdot2^hq^3\le q^5$ for large $q$, and $2^{2e+2}n^e\le4q^{c_{\mathrm b}\sqrt h/2}$.
+
+(5): Here $n(d+e+1)\le d(d+e+1)q^\Delta\le q^{\Delta+1}$ for large $q$, so $4(n(d+e+1))^e\le4q^{c_{\mathrm t}\log d/2}$.
+Theorem~\ref{thm:ptg}(3) holds over every $K'\supseteq K$ with $|K'|\ge d+e+1$.
+\end{proof}
+
+Item~2 is nonzero for $e\ge1$ only when $k\ge1600$, and the loss $n^e$ limits every such bound to $e<\ln L_{K,R}(f)/\ln n$.
+
+\begin{restated}{Theorem~\ref{thm:capsharp}}{Easy agreement at degree $d+|E|$}
+Let $G=(V,E)$ be a simple graph of maximum degree $\Delta$ with oriented edges, $Z=Z_{G,q}$, rows $R_v=\{X_{v,a}:a\in[q]^{E(v)}\}$ and $n=\sum_v|R_v|$.
+For an edge from $v$ to $u$ and $\sigma\in[q]$, put $U_{u,v,\sigma}=\sum_{b\in[q]^{E(u)},\,b_{vu}=\sigma}X_{u,b}$ and
+\[
+F=\prod_{v\in V}\ \sum_{a\in[q]^{E(v)}}X_{v,a}\prod_{(v\to u)\in E}U_{u,v,a_{vu}}.
+\]
+Then, over every field $K$, $F\equiv_{\Ole}Z$, $\deg F=|V|+|E|$ and $L_K(F)\le(\Delta+1)n+|V|$.
+\end{restated}
+\begin{proof}
+Let $z\in\Ole$.
+If some row of $z$ is zero, its factor vanishes at $z$, and $Z(z)=0$ since every monomial of $Z$ uses that row.
+Otherwise each row of $v$ has a single $1$, at $X_{v,\alpha_v}$; then $U_{u,v,\sigma}(z)$ is $1$ if $\alpha_u(vu)=\sigma$ and $0$ otherwise, and the factor of $v$ is $1$ if $\alpha_u(vu)=\alpha_v(vu)$ for every edge $v\to u$ and $0$ otherwise.
+
+Each edge leaves exactly one vertex, so $F(z)=1$ if the $\alpha_v$ agree on every edge and $F(z)=0$ otherwise.
+$Z(z)$ counts the $a\in[q]^E$ with $a|_{E(v)}=\alpha_v$ for all $v$, which is the same value.
+
+Each factor is homogeneous of degree $1+\mathrm{outdeg}(v)$ and nonzero, so $\deg F=|V|+|E|$.
+For an edge from $v$ to $u$, the $U_{u,v,\sigma}$ sum disjoint parts of $R_u$, with at most $|R_u|$ additions.
+The factor of $v$ takes at most $\mathrm{outdeg}(v)|R_v|$ products and $|R_v|$ sums, and the product over $V$ takes $|V|$ gates, $(\Delta+1)n+|V|$ in all.
+\end{proof}
+
+By Theorem~\ref{thm:transfer}, $\SML_R(\mathrm{ml}(F))=Z$.
+For the $r\times r$ grid, $|E|=2r(r-1)<2d$, so $\deg F<3d$ and $L_K(F)=O(n)$, while Corollary~\ref{cor:witness}(3) needs $q^{\Omega(\sqrt r)}$ at degree $d+c_{\mathrm g}\sqrt r/10$; for trees, $|E|=d-1$.
+So no proof that uses only agreement on $\Ole$ and a degree bound forces a superpolynomial bound for $Z_{G,q}$ once degree $d+|E|$ is allowed, and a cube bound without a degree cap must use points with two $1$'s in some row.
+
+\subsection{Bounded AND-depth over \texorpdfstring{$\F_2$}{F2}}\label{sec:anddepth}
+
+Over $\F_2$ an AND-depth bound is an output-degree bound: each AND gate at most doubles the degree, while XOR gates add polynomials.
+
+\begin{definition}[AND-depth]\label{def:AD}
+\leavevmode
+\begin{itemize}
+\item An \emph{$\mathrm{AD}_t$ circuit} is a circuit over $\F_2$ with XOR gates of unbounded fan-in, AND gates of fan-in two and the constant $1$, with at most $t$ AND gates on every input-output path.
+\item Its size $\mathrm W(C)$ is its number of wires.
+\item For $\mathcal A\subseteq\cube n$ and $g:\mathcal A\to\F_2$, $C$ \emph{solves} $g$ if $P_C(z)=g(z)$ for all $z\in\mathcal A$, with no condition outside $\mathcal A$.
+\end{itemize}
+\end{definition}
+
+\begin{lemma}\label{lem:AD}
+An $\mathrm{AD}_t$ circuit $C$ is, after replacing each XOR of fan-in $k$ by $k-1$ additions, a circuit over $\F_2$ with the same output and at most $\mathrm W(C)$ gates, and $\deg C\le2^t$.
+\end{lemma}
+\begin{proof}
+An XOR of fan-in $k$ has $k$ wires and becomes $k-1$ gates, and an AND has two wires and is one gate.
+By induction, a gate with at most $t'$ AND gates on every path from an input has formal degree at most $2^{t'}$.
+\end{proof}
+
+Let $k\ge1$, $r=2^k$, $d=r^2=4^k$, $G$ the $r\times r$ grid, $q$ large with $r^2\le(\log q)^{1/3}$, and $R$ the rows of $Z_{G,q}$.
+Let $\mathrm{CONS}_{r,q}(z)$, for $z\in\Ole$, be $1$ if the row of every $v$ has a single $1$, at some $X_{v,\alpha_v}$, and the $\alpha_v$ agree on every edge, and $0$ otherwise.
+By the proof of Theorem~\ref{thm:capsharp}, $Z_{G,q}=\mathrm{CONS}_{r,q}$ on $\Ole$.
+
+\begin{corollary}[An AND-depth gap for a promise problem]\label{cor:ANDpromise}
+\leavevmode
+\begin{enumerate}
+\item Some $\mathrm{AD}_{2k+2}$ circuit with $O(n)$ wires solves $\mathrm{CONS}_{r,q}$.
+\item Every $\mathrm{AD}_{2k}$ circuit $C$ solving $\mathrm{CONS}_{r,q}$ has $\mathrm W(C)\ge L_{\F_2,R}(Z_{G,q})\ge q^{\Omega(\sqrt r)}=n^{\Omega(\sqrt r)}$.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+(1): Orient the edges right and down, so out-degrees are at most $2$, and take $F$ of Theorem~\ref{thm:capsharp} over $\F_2$.
+The $U_{u,v,\sigma}$ and the factor sums are XOR gates, a term $X_{v,a}\prod U_{u,v,a_{vu}}$ uses at most two AND gates in a chain, and a balanced AND tree over the $4^k$ factors adds $2k$.
+There are $O((\Delta+1)n+|V|)=O(n)$ wires, and $F\equiv_{\Ole}Z_{G,q}$ by Theorem~\ref{thm:capsharp}.
+
+(2): By Lemma~\ref{lem:AD}, $C$ is a circuit with at most $\mathrm W(C)$ gates and $\deg C\le d$.
+By Theorem~\ref{thm:transfer}, $\SML_R(P_C)=Z_{G,q}$, and Theorem~\ref{thm:ptg}(1) holds over $\F_2$; finally $q\le n\le r^2q^4\le q^5$.
+\end{proof}
+
+$\mathrm{CONS}_{r,q}$ is also solved under the promise by $\mathsf{AC}^0$ circuits (constant depth, polynomial size, unbounded fan-in AND and OR): for each edge, an OR over $\sigma$ of ANDs.
+So Corollary~\ref{cor:ANDpromise} is a depth-sensitive statement about circuits over $\F_2$, separating AND-depth $2k$ from $2k+2$, and not a separation of Boolean classes; depth $2k+1$ is open, and we do not know whether the separation is new.
+
+\begin{corollary}[AND-depth on the whole cube]\label{cor:ANDcube}
+Every $\mathrm{AD}_{2k}$ circuit $C$ with $C\equiv_{\cube n}Z_{G,q}$ has $\mathrm W(C)\ge q^{\Omega(\sqrt r)}$, and some $\mathrm{AD}_{2k}$ circuit $C$ with $P_C=Z_{G,q}$ over $\F_2$ has $\mathrm W(C)\le6d\,q^{5r}=q^{O(r)}$.
+\end{corollary}
+\begin{proof}
+The lower bound follows from Lemma~\ref{lem:AD} and Corollary~\ref{cor:witness}(3) with $e=0$.
+
+For the upper bound, split the grid alternately into equal halves by vertical and horizontal cuts, in $2k$ levels with at most $2d$ blocks.
+
+For a block $A$ with boundary edges $\partial A$ and $\sigma\in[q]^{\partial A}$, let $Z_A(\sigma)$ be the sum over labellings of the edges inside $A$ of $\prod_{v\in A}X_{v,a|_{E(v)}}$, with $a$ extending the labelling by $\sigma$.
+Then $Z_{\{v\}}(\sigma)=X_{v,\sigma}$, $Z_{G,q}=Z_V(\emptyset)$, and for $A$ split into $A_1,A_2$ with cut edges $E_{12}$,
+\[
+Z_A(\sigma)=\sum_{\tau\in[q]^{E_{12}}}Z_{A_1}\big((\sigma\cup\tau)|_{\partial A_1}\big)\,Z_{A_2}\big((\sigma\cup\tau)|_{\partial A_2}\big).
+\]
+
+Blocks are rectangles, so $|\partial A|\le4r$ and $|E_{12}|\le r$, and each level adds one AND on every path.
+A block costs at most $3q^{5r}$ wires, so $\mathrm W(C)\le6d\,q^{5r}$; the coefficients of $Z_{G,q}$ are $0$ or $1$, so the identity holds over $\F_2$.
+\end{proof}
+
+\section{Boolean counting}\label{sec:count}
+
+Boolean circuit size for counting Hamiltonian cycles mod $p$ is polynomially equivalent to the size of circuits over $\F_p$ that agree with $\HC_N$ on the cube with no degree cap, and $\HC_N$, $\per_N$ have small row complexity.
+Put $M=N^2$; since $h_{N,p}=\HC_N$ in $\F_p$ on $\cube M$, $C\equiv_{\cube M}h_{N,p}$ if and only if $C\equiv_{\cube M}\HC_N$.
+
+\begin{proposition}[Simulation in both directions]\label{prop:sim}
+Let $r=\lceil\log_2p\rceil$.
+There is a constant $c_p$ with $L_{\F_p}(\HC_N;\cube M)\le3\LB(h_{N,p})+2r$ and $\LB(h_{N,p})\le c_p\big(L_{\F_p}(\HC_N;\cube M)+M\big)$.
+\end{proposition}
+\begin{proof}
+(i): In a Boolean circuit $B$ for $h_{N,p}$, replace $\neg x$ by $1-x$, $x\wedge z$ by $xz$ and $x\vee z$ by $x+z-xz$, at most three gates each.
+By induction, on $\{0,1\}$ inputs every gate takes the value of the Boolean gate, so the outputs are the bits $b_j$ of $h_{N,p}(y)$, and $\sum_{j<r}2^jb_j$ adds at most $2r$ gates.
+
+(ii): For a circuit $C$ over $\F_p$ with $C\equiv_{\cube M}h_{N,p}$, represent elements of $\F_p$ by $r$ bits.
+Each of $+,-,\times$ on $2r$ bits has a Boolean circuit of size at most a constant $c_p$; replace the gates by these, the constants by bits, and each input $y_i$ by its element with at most $c_p$ gates.
+On cube inputs the result outputs $P_C(y)=h_{N,p}(y)$, with at most $c_p(|C|+M)$ gates.
+\end{proof}
+
+\begin{restated}{Theorem~\ref{cor:gap}}{Counting is the cube question}
+For a fixed prime $p$, $\LB(h_{N,p})$ is bounded by a polynomial in $N$ if and only if $L_{\F_p}(\HC_N;\cube{N\times N})$ is.
+For $N\ge N_0(p)$, every circuit $C$ over $\F_p$ with $C\equiv_{\cube{N\times N}}\HC_N$ and $P_C$ multilinear has $|C|\ge\exp\big(c(\log N)^2/(\log\log N)^2\big)$.
+\end{restated}
+\begin{proof}
+Proposition~\ref{prop:sim} gives the equivalence.
+If $P_C$ is multilinear, then $P_C=\HC_N$ by Lemma~\ref{lem:ml}, and Theorem~\ref{thm:oai} gives $|C|\ge L_{\F_p}(\HC_N)\ge\exp\big(c(\log N)^2/(\log\log N)^2\big)$.
+\end{proof}
+
+If $C\equiv_{\cube{N\times N}}\HC_N$ and $\deg C\le N$, then $\SML_R(P_C)=\HC_N$ for the rows of the matrix by Theorem~\ref{thm:transfer}, and bounding such $C$ needs the projection step of Section~\ref{sec:open}.
+For $p=2$, the circuits with $C\equiv_{\cube{N\times N}}\HC_N$ are exactly the XOR-AND Boolean circuits computing $h_{N,2}$.
+A Boolean lower bound must use more than the multilinear extension, as the next result shows.
+
+\begin{proposition}[Easy cube functions with hard multilinear extensions]\label{prop:mlegen}
+Let $\mathcal T$ be a family of $D$-subsets of $[m]$, $f=\sum_{T\in\mathcal T}x^T$, and $W:\cube m\to\{0,1\}$ with $W(y)=1$ if and only if $y=\mathbf 1_T$ for some $T\in\mathcal T$.
+Let $\widehat W$ be the multilinear polynomial with $\widehat W\equiv_{\cube m}W$.
+\begin{enumerate}
+\item $\widehat W=\sum_{T\in\mathcal T}x^T\prod_{j\notin T}(1-x_j)$ and $\widehat W_{[D]}=f$, so $L_K(\widehat W)\ge\Lb_K(f)$.
+\item $L_K(W;\cube m)\le3\LB(W)$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(i): At $y=\mathbf 1_S$, the summand of $T$ is $1$ if $T\subseteq S\subseteq T$ and $0$ otherwise, so the sum is $W(\mathbf 1_S)$; it is the unique multilinear such polynomial by Lemma~\ref{lem:ml}.
+Each summand has lowest homogeneous component $x^T$, of degree $D$, and its other components have larger degree, so $\widehat W_{[D]}=f$.
+A circuit $C$ over $K$ with $P_C=\widehat W$ is a circuit over $\overline K$ with $(P_C)_{[D]}=f$, so $|C|\ge\Lb_K(f)$.
+
+(ii): In a Boolean circuit for $W$, replace $\neg x$ by $1-x$, $x\wedge z$ by $xz$ and $x\vee z$ by $x+z-xz$, at most three gates each; on $\{0,1\}$ inputs every gate keeps its Boolean value.
+\end{proof}
+
+The bound of (i) needs no homogenization, since the quoted bounds are proved for $\Lb_K$.
+
+\begin{proposition}[An easy cube function with a hard multilinear extension]\label{prop:mle}
+Let $K$ have characteristic $\chi$, $N\ge N_0(\chi)$, and let $g_N(y)$, for $y\in\cube{N\times N}$, be $1$ if $y$ is the adjacency matrix of a single directed $N$-cycle and $0$ otherwise.
+Then $L_K(g_N;\cube{N\times N})=O(N^4)$, and the multilinear $\widehat g_N$ with $\widehat g_N\equiv_{\cube{N\times N}}g_N$ has $L_K(\widehat g_N)\ge\exp\big(c(\log N)^2/(\log\log N)^2\big)$.
+\end{proposition}
+\begin{proof}
+(i): On the cube, $\sum_jy_{ij}\prod_{l\ne j}(1-y_{il})$ is one exactly when row $i$ has a single one, and the product of these over all rows and columns, with a circuit of size $O(N^3)$, is one exactly at permutation matrices.
+For a permutation matrix, $(y^k)_{11}$ is one if the cycle through vertex $1$ has length dividing $k$, and zero otherwise.
+So multiplying by $\prod_{k=1}^{N-1}(1-(y^k)_{11})$, from the powers $y,\ldots,y^{N-1}$ with $O(N^4)$ gates, gives $g_N$.
+
+(ii): Apply Proposition~\ref{prop:mlegen} with $\mathcal T$ the arc sets of the single $N$-cycles, so that $f=\HC_N$ and $W=g_N$; the bound of Theorem~\ref{thm:oai} holds for $\Lb_K(\HC_N)$.
+\end{proof}
+
+This example separates pointwise circuit size from the circuit size of the unique multilinear representative: uniqueness is algebraic, and gives no efficient construction.
+
+\begin{restated}{Theorem~\ref{prop:walk}}{Walk and clow polynomials}
+Over every field $K$, with the rows of the matrix $X$: $Q_M=(X^M)_{11}$ is a form of degree $M$ with $\SML_R(Q_M)=\HC_M$ and $L_K(Q_M)\le2M^3$, and some form $C_M$ of degree $M$ has $\SML_R(C_M)=\per_M$ and $L_K(C_M)=O(M^4)$.
+So $L_{K,R}(\HC_M)\le2M^3$ and $L_{K,R}(\per_M)=O(M^4)$.
+\end{restated}
+\begin{proof}
+(i): Put $a_1=(x_{1,1},\ldots,x_{1,M})$ and $a_{k+1}[u]=\sum_wa_k[w]x_{w,u}$ for $k\le M-2$, at $M(2M-1)$ gates per step; then $Q_M=\sum_wa_{M-1}[w]x_{w,1}$, and the total is $(M-2)M(2M-1)+2M-1\le2M^3$.
+$Q_M$ is the sum over closed walks $1=v_0\to\cdots\to v_M=1$ of $\prod_kx_{v_kv_{k+1}}$, homogeneous of degree $M$.
+
+Such a monomial has one variable per row exactly when $v_0,\ldots,v_{M-1}$ are distinct, that is, when the walk is a Hamiltonian cycle $\sigma$ with $\sigma(v_k)=v_{k+1}$.
+The monomial determines $\sigma$ and $\sigma$ the walk from $1$, so each $M$-cycle has coefficient one.
+
+(ii): Following \cite{MV97}, $C_M$ is the sum over clow sequences of total length $M$ of the products of their arc variables, where a clow is a closed walk whose head is its least vertex and the heads increase.
+The partial sums $A_\ell(h,v)$ over sequences of length $\ell$ whose current clow has head $h$ and ends at $v$ satisfy a recurrence with $O(M)$ gates for each of the $M^3$ triples.
+In a monomial with one variable per row the clows are the cycles of a permutation $\tau$, headed by their minima and determined by $\tau$, so each permutation has coefficient one.
+\end{proof}
+
+A polynomial $f$ is a \emph{projection} of $g$ if it is obtained from $g$ by substituting variables or elements of $K$ for the variables of $g$ \cite[Definition 1.4]{SY10}.
+
+\begin{corollary}[No row-complexity projection]\label{cor:noproj}
+If $f$ is set-multilinear on rows $W$ and a projection of $\HC_M$, then $L_{K,W}(f)\le\varphi(L_{K,R}(\HC_M))$ fails for every nondecreasing $\varphi$ with $\varphi(2M^3)<L_{K,W}(f)$.
+In particular, no projection of $\HC_M$ to $f_{T_d}$ without ports, or to $f_{k,l}$ in a flat field, with $M$ polynomial in the number of variables, loses only a polynomial factor in row complexity; the same holds for $\per_M$.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{prop:walk}, $\varphi(L_{K,R}(\HC_M))\le\varphi(2M^3)<L_{K,W}(f)$, and the witnesses have superpolynomial row complexity by Section~\ref{sec:abovecap}.
+\end{proof}
+
+
+\subsection{Boolean circuits in characteristics with ports}\label{sec:portsbool}
+
+In a characteristic with ports, the exact batch bound of the first proof becomes a Boolean circuit lower bound for a universal counting function.
+We follow \cite[Section 12 and Theorem 12.1]{OAI-HC}.
+
+\begin{definition}[Universal counts and bit networks]\label{def:bitnet}
+\leavevmode
+\begin{itemize}
+\item Fix a self-delimiting binary encoding of multitape Turing-machine programs. An input $x\in\cube n$ begins with the code of a program, which runs with read access to $x$, may request fresh private bits and branch on them, and gets $n^{100}$ steps on each branch.
+\item A valid halt returns $+1$, $-1$ or $0$, and a malformed program, an error or a timeout contributes $0$; $U_n^*(x)\in\mathbb Z$ is the sum of the outputs over all branches.
+\item A \emph{bit network} over a field $F$ consists of tensors with entries in $F$ and bit indices, contracted by summing products over paired indices; unpaired indices are \emph{exterior}.
+\item Its \emph{volume} is the number of tensors plus the number of wires, with one wire for each exterior index; it is \emph{trivalent} if every tensor has at most three indices, exterior ones included. Loops, parallel wires and disconnected networks are allowed.
+\item It \emph{realizes the batch} $(U_n^*)^{\otimes k}$ if its exterior indices are the $kn$ bits of $(x^{(1)},\ldots,x^{(k)})$ and its contraction at every exterior assignment is $\prod_{j=1}^kU_n^*(x^{(j)})$ mapped into $F$.
+\end{itemize}
+\end{definition}
+
+\begin{theorem}[{\cite[Theorem 12.1]{OAI-HC}}]\label{thm:batches}
+Let $F$ be a finite field whose characteristic admits ports.
+There are $\sigma,\delta>0$ such that for all large $n$ and every $1\le k\le2^{n^\sigma}$, every trivalent bit network over $F$ realizing $(U_n^*)^{\otimes k}$ has volume greater than $kn^{1+\delta}$.
+\end{theorem}
+
+For $F=\F_p$ we write $\sigma_p,\delta_p$.
+A Boolean circuit becomes a trivalent bit network with a linear loss in volume.
+
+\begin{lemma}[Circuits to trivalent networks]\label{lem:boolnet}
+Let $p$ be a prime, $r=\lceil\log_2p\rceil$, and let $B$ be a Boolean circuit with $kn$ inputs, $s$ gates of fan-in at most two over any basis, and $r$ outputs giving $\prod_{j=1}^kU_n^*(x^{(j)})\bmod p$ in binary.
+Then some trivalent bit network over $\F_p$ of volume at most $10s+3kn+5r$ realizes $(U_n^*)^{\otimes k}$.
+\end{lemma}
+\begin{proof}
+We build the network $N_B$ as follows.
+\begin{enumerate}
+\item A binary gate $g$ becomes the tensor with entry $1$ at $(a,b,c)$ if $c=g(a,b)$ and $0$ otherwise, a unary gate the analogous $2$-index tensor, and a constant a $1$-index tensor.
+\item A signal with $f\ge2$ consumer legs (gate inputs and output positions) gets a chain of $f-1$ ternary equality tensors, with entry $1$ at $(a,b,c)$ if $a=b=c$ and $0$ otherwise; for an input, the remaining free leg is its exterior index, and with $f=1$ the consumer leg itself is exterior.
+\item An input with $f=0$ gets a $1$-index all-ones tensor whose leg is exterior, and a gate output with $f=0$ gets a $1$-index all-ones tensor.
+\item With $M_j(b)=\big(\begin{smallmatrix}1&2^jb\\0&1\end{smallmatrix}\big)$ over $\F_p$, the decoding chain with bond bits $l_1,\ldots,l_{r-1}$ is
+\[
+A_0=M_0(b_0)[0,l_1],\quad A_j=M_j(b_j)[l_j,l_{j+1}]\ (0<j<r-1),\quad A_{r-1}=M_{r-1}(b_{r-1})[l_{r-1},1],
+\]
+and $A_0(b_0)=b_0$ for $r=1$.
+\end{enumerate}
+
+Fix an exterior assignment $x$.
+In a nonzero term every equality tensor forces its legs equal and every gate tensor forces its output to its value, so by induction in topological order exactly one assignment of the non-bond wires gives a nonzero product, with factor $1$.
+Since $\prod_jM_j(b_j)=\big(\begin{smallmatrix}1&\sum_j2^jb_j\\0&1\end{smallmatrix}\big)$, the chain $A_0,\ldots,A_{r-1}$ then contributes $\sum_j2^jb_j(x)=\prod_jU_n^*(x^{(j)})$ in $\F_p$.
+
+Every tensor has at most three indices.
+There are at most $2s+r$ consumer legs, so at most $2s+r$ equality tensors, and the number of tensors is $T\le s+(2s+r)+kn+s+r=4s+kn+2r$.
+Exterior legs count one wire each, so there are at most $(3T+kn)/2$ wires, and the volume is at most $(5T+kn)/2\le10s+3kn+5r$.
+\end{proof}
+
+\begin{theorem}[Boolean batch bound; conditional on ports]\label{thm:portbool}
+Let $p$ be a prime that admits ports and $r=\lceil\log_2p\rceil$.
+For all large $n$ and every $1\le k\le2^{n^{\sigma_p}}$, every Boolean circuit of fan-in at most two that outputs $\prod_{j=1}^kU_n^*(x^{(j)})\bmod p$ in binary has more than $(kn^{1+\delta_p}-3kn-5r)/10$ gates.
+In particular, $U_n^*\bmod p$ needs Boolean circuits of size greater than $n^{1+\delta_p}/20$ for all large $n$.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:boolnet} and Theorem~\ref{thm:batches} with $F=\F_p$, $kn^{1+\delta_p}<10s+3kn+5r$ for a circuit with $s$ gates.
+For $k=1$ and large $n$, $(n^{1+\delta_p}-3n-5r)/10\ge n^{1+\delta_p}/20$.
+\end{proof}
+
+\begin{theorem}[Dichotomy]\label{thm:dichotomy}
+For every prime $p$, at least one of the following holds; which one is not known for any $p$.
+\begin{enumerate}
+\item $p$ admits no ports, and Corollary~\ref{cor:witness}(1) holds over every field of characteristic $p$.
+\item There are $\delta_p>0$ and $n_0(p)$ such that for all $n\ge n_0(p)$ every Boolean circuit of fan-in at most two that outputs $U_n^*(x)\bmod p$ in binary has more than $n^{1+\delta_p}/20$ gates.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+If $p$ admits no ports, Corollary~\ref{cor:witness}(1) applies; otherwise Theorem~\ref{thm:portbool} with $k=1$ gives (ii).
+\end{proof}
+
+Which case holds is open for every prime $p$, so neither branch is unconditional, and characteristic $0$ is not covered, since Theorem~\ref{thm:batches} is stated for finite fields.
+Both branches rest on the unrefereed preprint \cite{OAI-HC}, and $\delta_p$ depends on $p$.
+
+\section{An application to \texorpdfstring{$\oplus\mathsf P$}{parity-P}}\label{sec:parity}
+
+The cube lower bound for the grid gives a language in $\oplus\mathsf P$ that needs superpolynomial circuits over $\F_2$ of the least possible output degree.
+A language $L$ is in $\oplus\mathsf P$ if a nondeterministic polynomial-time machine has an odd number of accepting paths on input $y$ exactly when $y\in L$.
+
+\begin{definition}[The grid parity language]\label{def:parityL}
+\leavevmode
+\begin{itemize}
+\item For $q$ a power of two, $r(q)=\lfloor(\ln q)^{1/6}\rfloor$; we consider only $q$ with $r(q)\ge2$.
+\item $G_q$ is the $r(q)\times r(q)$ grid, and $Z_q=Z_{G_q,q}$ in the variables $X_{v,b}$, $v\in V(G_q)$, $b\in[q]^{E(v)}$.
+\item $n(q)=\sum_vq^{\deg v}$ is the number of variables of $Z_q$, and $\cube{n(q)}$ is identified with the assignments $y=(y_{v,b})$ in a fixed order.
+\item $L=\{y\in\cube{n(q)}\text{ for some }q:\ Z_q(y)\equiv1\pmod2\}$, and $1_L$ is the indicator function of $L$.
+\end{itemize}
+\end{definition}
+
+Every vertex has degree between $2$ and $4$, so $q\le n(q)\le r(q)^2q^4$.
+As $q$ doubles, $r(q)$ does not decrease.
+If $r(q)$ is unchanged, every term $q^{\deg v}$ grows.
+If $r(q)$ increases, embed $G_q$ at a corner of $G_{2q}$, where degrees do not decrease, so $n(2q)\ge\sum_{v\in V(G_q)}(2q)^{\deg v}>n(q)$.
+So $n(q)$ is strictly increasing in $q$.
+
+\begin{theorem}[A $\oplus\mathsf P$ language without small degree-tight circuits]\label{thm:parity}
+\leavevmode
+\begin{enumerate}
+\item $L\in\oplus\mathsf P$.
+\item There is $c>0$ such that for all large $q$, every circuit $C$ over $\F_2$ (equivalently, with XOR and AND gates of fan-in two and the constant $1$) with $\deg C\le r(q)^2$ and $C\equiv_{\cube{n(q)}}1_L$ satisfies $|C|\ge q^{c\sqrt{r(q)}}$.
+\item With $n=n(q)$, it holds that $r(q)^2=\Theta((\log n)^{1/3})$ and $q^{c\sqrt{r(q)}}=n^{\Omega((\log n)^{1/12})}$, which is superpolynomial in $n$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(i): On input $y$ of length $n$, compute $n(q)$ for the powers of two $q\le n$ with $r(q)\ge2$, and reject if none equals $n$.
+Otherwise guess $a\in[q]^{E(G_q)}$, in $|E(G_q)|\log_2q\le2r(q)^2\log_2q$ bits, and accept if and only if $\prod_vy_{v,a|_{E(v)}}=1$.
+This takes time polynomial in $n$.
+The number of accepting paths is $\sum_a\prod_vy_{v,a|_{E(v)}}=Z_q(y)$, so it is odd exactly when $y\in L$.
+
+(ii): For $y\in\cube{n(q)}$, $1_L(y)$ is $Z_q(y)$ reduced mod $2$, which is the value at $y$ of $Z_q$ as a polynomial over $\F_2$.
+So $C\equiv_{\cube{n(q)}}Z_q$ over $\F_2$, and $\deg C\le r(q)^2$, the number of rows of $Z_q$.
+Since $r(q)\ge2$ and $r(q)^2\le(\ln q)^{1/3}\le(\log_2q)^{1/3}$, the grid hypotheses hold for the logarithm to either base, and Corollary~\ref{cor:witness}(3) with $e=0$ and $K=\F_2$ gives $|C|\ge q^{c_{\mathrm g}\sqrt{r(q)}}$ for large $q$, so $c=c_{\mathrm g}$ works.
+
+(iii): Since $q\le n\le r(q)^2q^4\le q^5$ for large $q$, it holds that $\log q=\Theta(\log n)$, so $r(q)=\Theta((\log q)^{1/6})=\Theta((\log n)^{1/6})$.
+Thus $q^{c\sqrt{r(q)}}=2^{c\sqrt{r(q)}\log_2q}=2^{\Omega((\log n)^{1/12}\log n)}=n^{\Omega((\log n)^{1/12})}$.
+\end{proof}
+
+This size has the form of the grid bound of \cite[Theorem 1.1]{OAI-PTG}, so it is inherited; what is new is agreement on the cube at the least degree and membership in $\oplus\mathsf P$.
+The bound is for degree-tight circuits.
+$Z_q$ is multilinear, and distinct $a$ give distinct monomials, each with coefficient $1$, so its reduction mod $2$ has degree exactly $r(q)^2$.
+By Lemma~\ref{lem:ml}, every circuit $C$ over $\F_2$ with $C\equiv_{\cube{n(q)}}1_L$ has $\mathrm{ml}(P_C)=Z_q$ over $\F_2$, so $\deg C\ge r(q)^2$.
+Theorem~\ref{thm:parity} is a consequence of the transfer to the cube, and says that circuits of this least degree for $L$ need superpolynomial size.
+
+\section{Open problems}\label{sec:open}
+
+The lower bounds above keep their structural hypotheses; the following steps would remove them, and none follows from the results above.
+We refer to \cite[Lemma 3.4]{OAI-HC} and \cite[Theorem 1.1 and Lemma 2.1]{OAI-PTG} for the projections below.
+\begin{enumerate}
+\item \emph{Projection.} The bounds for $\HC_N$, $\per_N$, the full grid and the tall tree come from the witnesses by projections that pin variables. By Corollary~\ref{cor:noproj} a row-complexity form of this step is false; whether, for $\deg C\le M$, the multilinear part of degree $M$, fixed by Lemma~\ref{lem:ml}, forces large circuits is open.
+\item \emph{Degree cap.} Corollary~\ref{cor:witness} allows excess degree $\Theta(d/\sqrt{\log d})$ and Theorem~\ref{thm:capsharp} stops such arguments at $d+|E|$; by Theorem~\ref{cor:gap}, a degree-free cube bound for $\HC_N$ is a superpolynomial Boolean bound for counting Hamiltonian cycles mod $p$.
+\item \emph{Ports and contracting fields.} The compression argument of Theorem~\ref{thm:oai}(2) is not known to use only coefficients with one variable per row, and Corollary~\ref{cor:contr} is not explicit, so no single explicit cube bound over every field follows; Theorem~\ref{thm:dichotomy} gives a Boolean bound when $p$ admits ports, and which case holds is open for every prime.
+\end{enumerate}
+
+\section*{Acknowledgments}
+This work was carried out with extensive assistance from the AI systems Claude (Anthropic), ChatGPT (OpenAI) and Gemini (Google).
+They were used for literature search, for drafting and checking proofs, and for writing.
+Several of the general forms in this paper, among them the grid version of Lemma~\ref{lem:agree}, Proposition~\ref{prop:mlegen}, Corollary~\ref{cor:sparse} and Theorem~\ref{thm:portbool}, were suggested by Gemini.
+The proofs were checked by these AI systems in several refereeing rounds; the paper has not been refereed by human experts.
+The author is responsible for the content of the paper.
+
+\begin{thebibliography}{99}
+\bibitem{Bur99} P.~B\"urgisser. On the structure of Valiant's complexity classes. \emph{Discrete Math. Theor. Comput. Sci.}, 3(3):73--94, 1999.
+\bibitem{Bur00} P.~B\"urgisser. Cook's versus Valiant's hypothesis. \emph{Theoret. Comput. Sci.}, 235(1):71--88, 2000.
+\bibitem{BCS24} P.~B\"urgisser. Completeness classes in algebraic complexity theory. arXiv:2406.06217, 2024.
+\bibitem{Bre74} R.~P.~Brent. The parallel evaluation of general arithmetic expressions. \emph{J. ACM}, 21(2):201--206, 1974.
+\bibitem{DL78} R.~A.~DeMillo and R.~J.~Lipton. A probabilistic remark on algebraic program testing. \emph{Inform. Process. Lett.}, 7(4):193--195, 1978.
+\bibitem{FKS16} M.~A.~Forbes, M.~Kumar and R.~Saptharishi. Functional lower bounds for arithmetic circuits and connections to Boolean circuit complexity. In \emph{CCC 2016}, LIPIcs 50, article 33, 2016. arXiv:1605.04207.
+\bibitem{KS15} M.~Kumar and R.~Saptharishi. An exponential lower bound for homogeneous depth-5 circuits over finite fields. ECCC TR15-109, 2015.
+\bibitem{MV97} M.~Mahajan and V.~Vinay. Determinant: combinatorics, algorithms, and complexity. \emph{Chicago J. Theoret. Comput. Sci.}, 1997, Article 5.
+\bibitem{Sch80} J.~T.~Schwartz. Fast probabilistic algorithms for verification of polynomial identities. \emph{J. ACM}, 27(4):701--717, 1980.
+\bibitem{SY10} A.~Shpilka and A.~Yehudayoff. Arithmetic circuits: a survey of recent results and open questions. \emph{Found. Trends Theor. Comput. Sci.}, 5(3--4), 2010.
+\bibitem{Str88} V.~Strassen. The asymptotic spectrum of tensors. \emph{J. Reine Angew. Math.}, 384:102--152, 1988.
+\bibitem{Val79} L.~G.~Valiant. Completeness classes in algebra. In \emph{Proc. 11th STOC}, pages 249--261, 1979.
+\bibitem{VSBR83} L.~G.~Valiant, S.~Skyum, S.~Berkowitz and C.~Rackoff. Fast parallel computation of polynomials using few processors. \emph{SIAM J. Comput.}, 12(4):641--644, 1983.
+\bibitem{Zip79} R.~Zippel. Probabilistic algorithms for sparse polynomials. In \emph{EUROSAM 1979}, LNCS 72, pages 216--226, 1979.
+\bibitem{OAI-HC} OpenAI. \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}. Preprint, November 24, 2026. \url{https://github.com/openai/math/tree/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026}
+\bibitem{OAI-VPVNP} OpenAI. \emph{VP and VNP are different}. Preprint, November 23, 2026. \url{https://github.com/openai/math/tree/main/preprints/VP-and-VNP-are-different-November-23-2026}
+\bibitem{OAI-PTG} OpenAI. \emph{Paths, trees and grids separate Valiant's hierarchy}. Preprint, November 24, 2026. \url{https://github.com/openai/math/tree/main/preprints/Paths-trees-and-grids-separate-Valiants-hierarchy-November-24-2026}
+\bibitem{CL-VPVNP} Claude (Anthropic). \emph{VP $\ne$ VNP over every field}. Preprint with Lean formalization, November 23, 2026. \url{https://github.com/anthropics/formal-math/tree/main/vp-vnp}
+\end{thebibliography}
+\end{document}

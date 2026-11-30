@@ -1,0 +1,9 @@
+{
+  "title": "Transferring algebraic circuit lower bounds to the average case and the Boolean cube",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [{"name": "Goldman, Ron"}],
+  "description": "Formal lower bounds for arithmetic circuits transfer to circuits that only agree with the target on a set of points when degree or structure prevents the circuit from hiding extra terms. We make this precise for the bounds of three 2026 preprints, not yet refereed, that prove VP != VNP. Results include average-case bounds for the Hamiltonian cycle polynomial and the permanent, cube lower bounds for state sums at bounded output degree, an AND-depth separation over F_2 for a promise problem in AC^0, a language in parity-P that needs size n^Omega((log n)^{1/12}) at its least possible output degree, and an equivalence between Boolean circuits for counting Hamiltonian cycles mod p and arithmetic circuits agreeing with the Hamiltonian cycle polynomial on the cube.",
+  "keywords": ["algebraic circuits", "functional lower bounds", "Boolean cube", "parity-P", "VP vs VNP"],
+  "access_right": "open"
+}
