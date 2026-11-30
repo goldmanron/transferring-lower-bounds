@@ -1,5 +1,7 @@
 # Transferring algebraic circuit lower bounds to the average case and the Boolean cube
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24699162.svg)](https://doi.org/10.5281/zenodo.24699162)
+
 **Ron Goldman**, December 2026
 
 - Paper: [paper.pdf](paper.pdf) (19 pages)
@@ -15,4 +17,6 @@ Preprint, not peer reviewed. The results build on 2026 preprints that have not b
 
 ## Citation
 
-See [CITATION.cff](CITATION.cff). A DOI will be added here once the release is archived on Zenodo.
+Ron Goldman. *Transferring algebraic circuit lower bounds to the average case and the Boolean cube*. Preprint, 2026. Zenodo, doi:[10.5281/zenodo.24699162](https://doi.org/10.5281/zenodo.24699162).
+
+This DOI always points to the latest version; see also [CITATION.cff](CITATION.cff).

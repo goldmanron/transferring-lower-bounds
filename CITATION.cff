@@ -6,6 +6,7 @@ authors:
   - family-names: Goldman
     given-names: Ron
 date-released: 2026-12-01
+doi: 10.5281/zenodo.24699162
 version: "1"
 keywords:
   - algebraic circuits
