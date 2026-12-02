@@ -4,28 +4,24 @@
 
 **Ron Goldman**, December 2026
 
-- Paper: [paper.pdf](paper.pdf) (10 pages)
+- Paper: [paper.pdf](paper.pdf) (9 pages)
 - LaTeX source: [paper.tex](paper.tex) (compiles with `pdflatex paper.tex`, run twice)
 
 ## Abstract
 
-A lower bound for arithmetic circuits that compute a polynomial f does not bound circuits that only agree with f on a set of points. We show that it does in two settings: agreement on a fraction of the points of a large enough extension field, and agreement on the Boolean cube when f is set-multilinear on d rows and the output degree of the circuit is close to d.
+A lower bound for circuits that compute a polynomial f does not bound circuits that only agree with f on a set of points. We show that it does over large enough extension fields at a degree cap, with a procedure for the least extension degree, and on the Boolean cube for set-multilinear f at output degree close to its degree, by three unconditional steps. With bounds claimed in two unrefereed 2026 preprints, this gives average-case bounds for the Hamiltonian cycle polynomial and the permanent, cube bounds for state sums, and a language in ⊕P that needs size n^Ω((log n)^{1/12}) at its least output degree over 𝔽₂.
 
-For the first, given a prime p, a rate α and a degree cap d, a short procedure finds the least k₀ such that over every 𝔽_{p^k}, k ≥ k₀, a circuit of degree at most d that agrees with f on an α fraction of the points computes f. With the bound claimed in a 2026 preprint, this gives average-case bounds for the Hamiltonian cycle polynomial and the permanent.
+The author proposes (Conjecture 3.7, Open problem 3.8) that sampling through a projection from a VNP family with a concrete bound carries that bound to a VNP-complete polynomial for circuits of every degree, over every field, and that the resulting check by sampling gives a randomized search algorithm for approximate minimum circuits faster than exhaustive search.
 
-For the cube, three steps are proved with no hypothesis. Agreement on the points with at most one 1 per row fixes the set-multilinear part of the multilinearized output. An excess degree e costs a factor nᵉ. Extracting the set-multilinear part costs a factor 3ᵈ.
-
-We apply this to the state-sum lower bounds claimed in a second 2026 preprint. Neither preprint has been refereed. If they hold, grids, binary trees and trees keep their bounds for circuits, ABPs and formulas that agree with them on the cube at output degree d plus a lower-order excess. Over 𝔽₂ this gives a language in ⊕P that needs size n^Ω((log n)^{1/12}) for circuits of its least possible output degree.
-
-We also prove a limit: at output degree d+|E| every state sum has a circuit of linear size that agrees with it on these points.
+*This is a draft, posted to record this proposal; a revised version will follow.*
 
 ## Status
 
-Preprint, not peer reviewed. The size bounds for the Hamiltonian cycle polynomial and the permanent, the cube bounds for state sums and the ⊕P application are conditional on lower bounds claimed in two unrefereed 2026 preprints; the paper states which results are conditional. The ⊕P result is not a Boolean circuit lower bound. AI assistance is disclosed in the Acknowledgments.
+Draft preprint, not peer reviewed. The size bounds for the Hamiltonian cycle polynomial and the permanent, the cube bounds for state sums and the ⊕P application are conditional on lower bounds claimed in two unrefereed 2026 preprints; the paper states which results are conditional. The ⊕P result is not a Boolean circuit lower bound. Conjecture 3.7 and Open problem 3.8 are the author's proposal and are not proved. AI assistance is disclosed in the Acknowledgments.
 
 ## Versions
 
-- Current: short version (10 pages), 2 December 2026. It adds the extension-field section to the 8-page file published as Zenodo v3.
+- Current: draft (9 pages), 2 December 2026. It adds Conjecture 3.7 and Open problem 3.8, and treats circuits only, with formulas as a special case.
 - The first version (19 pages) is at the tag [v1.0](https://github.com/goldmanron/transferring-lower-bounds/tree/v1.0).
 
 ## Citation

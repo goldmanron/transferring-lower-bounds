@@ -7,7 +7,7 @@ authors:
     given-names: Ron
 date-released: 2026-12-02
 doi: 10.5281/zenodo.24699162
-version: "4"
+version: "5"
 keywords:
   - algebraic circuits
   - functional lower bounds
