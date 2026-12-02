@@ -14,6 +14,9 @@
 \newtheorem{conjecture}[theorem]{Conjecture}
 \newtheorem{problem}[theorem]{Open problem}
 \renewcommand{\qedsymbol}{$\blacksquare$}
+\binoppenalty=10000
+\relpenalty=10000
+\emergencystretch=3em
 \newcommand{\HC}{\mathrm{HC}}
 \newcommand{\per}{\operatorname{per}}
 \newcommand{\agr}{\operatorname{agr}}
@@ -82,7 +85,10 @@ Let $P\in K[x_1,\ldots,x_n]$.
 \item A \emph{circuit} over $K$ is a directed acyclic graph with one output, inputs the variables and elements of $K$, and gates $+,-,\times$ of fan-in two. A \emph{formula} is a circuit whose graph is a tree.
 \item $|C|$ is the number of gates of $C$, $P_C$ its output polynomial and $\deg C=\deg P_C$.
 \item For $A\subseteq K^n$: $C\equiv_Af$ if $P_C(a)=f(a)$ for all $a\in A$.
-\item For finite nonempty $S_1,\ldots,S_n\subseteq K$ and $S=S_1\times\cdots\times S_n$: $\agr_S(C,f)=|\{a\in S:\ P_C(a)=f(a)\}|/|S|$.
+\item For finite nonempty $S_1,\ldots,S_n\subseteq K$ and $S=S_1\times\cdots\times S_n$,
+\[
+\agr_S(C,f)=|\{a\in S:\ P_C(a)=f(a)\}|/|S|.
+\]
 \item $L_K(f)=\min\{|C|:\ C\text{ a circuit over }K,\ P_C=f\}$.
 \item $\ell_K(f)=\min\{|C|:\ C\text{ a formula over }K,\ P_C=f\}$.
 \end{itemize}
