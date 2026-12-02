@@ -81,21 +81,25 @@ Let $P\in K[x_1,\ldots,x_n]$.
 \begin{itemize}\setlength{\itemsep}{0pt}
 \item A \emph{circuit} over $K$ is a directed acyclic graph with one output, inputs the variables and elements of $K$, and gates $+,-,\times$ of fan-in two. A \emph{formula} is a circuit whose graph is a tree.
 \item $|C|$ is the number of gates of $C$, $P_C$ its output polynomial and $\deg C=\deg P_C$.
-\item $C\equiv_Af$ if $P_C(a)=f(a)$ for all $a\in A$, where $A\subseteq K^n$.
-\item $\agr_S(C,f)=\Pr_{a\sim U(S)}[P_C(a)=f(a)]$ for a finite product $S=S_1\times\cdots\times S_n$ with $S_i\subseteq K$; for finite $S\subseteq K$, $\agr_S=\agr_{S^n}$.
-\item $L_K(f)$ and $\ell_K(f)$ are the least $|C|$ over circuits and formulas $C$ over $K$ with $P_C=f$.
+\item For $A\subseteq K^n$: $C\equiv_Af$ if $P_C(a)=f(a)$ for all $a\in A$.
+\item For finite nonempty $S_1,\ldots,S_n\subseteq K$ and $S=S_1\times\cdots\times S_n$: $\agr_S(C,f)=|\{a\in S:\ P_C(a)=f(a)\}|/|S|$. For finite $S\subseteq K$, $\agr_S=\agr_{S^n}$.
+\item $L_K(f)=\min\{|C|:\ C\text{ a circuit over }K,\ P_C=f\}$.
+\item $\ell_K(f)=\min\{|C|:\ C\text{ a formula over }K,\ P_C=f\}$.
 \end{itemize}
 \end{definition}
 
 \begin{definition}[Permanent and Hamiltonian cycle polynomial]\label{def:hc}
-For an $N\times N$ matrix $X=(x_{ij})$ of variables,
+Let $X=(x_{ij})$ be an $N\times N$ matrix of variables,
 \[
-\per_N=\sum_{\sigma\in S_N}\ \prod_{i=1}^Nx_{i\sigma(i)},\qquad\HC_N=\sum_{\sigma\in S_N\text{ an $N$-cycle}}\ \prod_{i=1}^Nx_{i\sigma(i)}.
+S_N=\{\sigma:[N]\to[N]:\ \sigma\text{ is a bijection}\},\qquad\mathrm{Cyc}_N=\{\sigma\in S_N:\ \sigma^k(1)\ne1\text{ for all }k\in[N-1]\},
+\]
+\[
+\per_N=\sum_{\sigma\in S_N}\ \prod_{i=1}^Nx_{i\sigma(i)},\qquad\HC_N=\sum_{\sigma\in\mathrm{Cyc}_N}\ \prod_{i=1}^Nx_{i\sigma(i)}.
 \]
 \end{definition}
 
 \begin{definition}[State sums]\label{def:state}
-Let $G=(V,E)$ be a graph, $E(v)$ the edges at $v$ and $q\ge2$.
+Let $G=(V,E)$ be a graph, $q\ge2$, and $E(v)=\{e\in E:\ v\in e\}$ for $v\in V$.
 \[
 Z_{G,q}=\sum_{a\in[q]^E}\ \prod_{v\in V}X_{v,a|_{E(v)}},\qquad R_v=\{X_{v,b}:b\in[q]^{E(v)}\}.
 \]
@@ -128,7 +132,7 @@ and the same holds for $\per_N$ if $\chi\ne2$.
 \end{theorem}
 
 \begin{lemma}[Agreement forces identity]\label{lem:agree}
-Let $P,Q\in K[y_1,\ldots,y_M]$ have degree at most $D$, and let $S=S_1\times\cdots\times S_M$ with finite nonempty $S_i\subseteq K$.
+Let $P,Q\in K[y_1,\ldots,y_M]$ have degree at most $D$, let $S_1,\ldots,S_M\subseteq K$ be finite and nonempty, and let $S=S_1\times\cdots\times S_M$.
 If $\Pr_{a\sim U(S)}[P(a)=Q(a)]>D/\min_i|S_i|$, then $P=Q$.
 \end{lemma}
 \begin{proof}
@@ -146,7 +150,7 @@ Apply this to $R=P-Q$.
 \end{proof}
 
 \begin{theorem}[General form]\label{thm:gen}
-Let $f\in K[x_1,\ldots,x_n]$ with $\deg f=D$, and let $S=S_1\times\cdots\times S_n$ with finite nonempty $S_i\subseteq K$.
+Let $f\in K[x_1,\ldots,x_n]$ with $\deg f=D$, let $S_1,\ldots,S_n\subseteq K$ be finite and nonempty, and let $S=S_1\times\cdots\times S_n$.
 For every circuit $C$ over $K$,
 \[
 \agr_S(C,f)>\frac{\max(\deg C,D)}{\min_i|S_i|}\quad\Longrightarrow\quad P_C=f\ \text{ and }\ |C|\ge L_K(f).
