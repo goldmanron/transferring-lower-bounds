@@ -25,7 +25,7 @@ Preprint, not peer reviewed. The size bounds for the Hamiltonian cycle polynomia
 
 ## Versions
 
-- Current: short version (10 pages), Zenodo v3, 2 December 2026.
+- Current: short version (10 pages), 2 December 2026. It adds the extension-field section to the 8-page file published as Zenodo v3.
 - The first version (19 pages) is at the tag [v1.0](https://github.com/goldmanron/transferring-lower-bounds/tree/v1.0).
 
 ## Citation
