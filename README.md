@@ -11,7 +11,7 @@
 
 A lower bound for circuits that compute a polynomial f does not bound circuits that only agree with f on a set of points. We show that it does over large enough extension fields at a degree cap, with a procedure for the least extension degree, and on the Boolean cube for set-multilinear f at output degree close to its degree, by three unconditional steps. With bounds claimed in two unrefereed 2026 preprints, this gives average-case bounds for the Hamiltonian cycle polynomial and the permanent, cube bounds for state sums, and a language in ⊕P that needs size n^Ω((log n)^{1/12}) at its least output degree over 𝔽₂.
 
-The author proposes (Conjecture 3.8, Open problem 3.9) that sampling through a projection from a VNP family with a concrete bound carries that bound to a VNP-complete polynomial for circuits of every degree, over every field, and that the resulting check by sampling gives a randomized search algorithm for approximate minimum circuits faster than exhaustive search.
+The author proposes (Conjecture 3.8, Open problem 3.9) that sampling through a projection from a VNP family with a concrete bound carries that bound to a VNP-complete polynomial for circuits of every degree, over every field, and proposes this transfer, with the balanced-cut tensors of OpenAI's Hamiltonian-cycle preprint, as a route to a randomized polynomial-time algorithm for GapMCSP for arithmetic circuits over every field, given an evaluation oracle.
 
 *This is a draft, posted to record this proposal; a revised version will follow.*
 

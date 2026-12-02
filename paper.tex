@@ -35,7 +35,7 @@ A lower bound for circuits that compute a polynomial $f$ does not bound circuits
 We show that it does over large enough extension fields at a degree cap, with a procedure for the least extension degree, and on the Boolean cube for set-multilinear $f$ at output degree close to its degree, by three unconditional steps.
 With bounds claimed in two unrefereed 2026 preprints, this gives average-case bounds for the Hamiltonian cycle polynomial and the permanent, cube bounds for state sums, and a language in $\oplus\mathsf P$ that needs size $n^{\Omega((\log n)^{1/12})}$ at its least output degree over $\F_2$.
 
-The author proposes (Conjecture~\ref{conj:sample}, Open problem~\ref{prob:mincirc}) that sampling through a projection from a $\mathsf{VNP}$ family with a concrete bound carries that bound to a $\mathsf{VNP}$-complete polynomial for circuits of every degree, over every field, and that the resulting check by sampling gives a randomized search algorithm for approximate minimum circuits faster than exhaustive search.
+The author proposes (Conjecture~\ref{conj:sample}, Open problem~\ref{prob:mincirc}) that sampling through a projection from a $\mathsf{VNP}$ family with a concrete bound carries that bound to a $\mathsf{VNP}$-complete polynomial for circuits of every degree, over every field, and proposes this transfer, with the balanced-cut tensors of \cite{OAI-HC}, as a route to a randomized polynomial-time algorithm for $\mathrm{GapMCSP}$ for arithmetic circuits over every field, given an evaluation oracle.
 \textit{This is a draft, posted to record this proposal; a revised version will follow.}
 \end{abstract}
 
@@ -247,10 +247,25 @@ So the bound holds for the sum over the set $A\subseteq\mathrm{Cyc}_M$ of Hamilt
 It cannot hold for every $A\subseteq S_M$: for $A=\{\mathrm{id}\}$ the sum is a single monomial, with a circuit of size $M$.
 Conjecture~\ref{conj:sample} asks that this transfer through projections survive when computing is replaced by agreement on sampled points.
 
-\begin{problem}[Approximate search for minimum circuits]\label{prob:mincirc}
-Find a randomized algorithm that, given $s$ and evaluations of a polynomial $f$ at points it chooses, outputs a circuit $C$ with $P_C=f$ and $|C|\le\gamma(L_K(f))$ whenever $L_K(f)\le s$, for a slowly growing $\gamma$, faster than exhaustive search over circuits of size $\gamma(s)$.
-By Theorem~\ref{thm:gen}, a candidate $C$ with $|C|\le\gamma(s)$ is checked by its agreement with $f$ on random points of $S^n$ with $|S|>2\max(2^{\gamma(s)},\deg f)$, and Conjecture~\ref{conj:sample} would allow points of polynomial bit length.
+\begin{problem}[Algebraic $\mathrm{GapMCSP}$ over every field]\label{prob:mincirc}
+Let $K$ be a field.
+Find $c\ge1$ and a randomized algorithm that, given $n$, $s$, $D$ and an oracle for the values of a polynomial $f\in K[x_1,\ldots,x_n]$ with $\deg f\le D$ at points of $E^n$, for extension fields $E\supseteq K$ of its choice, runs in time $(nDs)^{O(1)}$ and with probability at least $2/3$:
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item accepts if $L_K(f)\le s$, and rejects if $L_K(f)>s^c$;
+\item if $L_K(f)\le s$, outputs a circuit $C$ over $K$ with $P_C=f$ and $|C|\le s^c$.
+\end{enumerate}
 \end{problem}
+
+For Boolean circuits given by truth tables, a polynomial-time algorithm for the analogous gap problem would break every pseudorandom function family \cite{KC00}, so it would contradict the existence of one-way functions.
+Open problem~\ref{prob:mincirc} is posed for arithmetic circuits with an evaluation oracle, where the corresponding barrier would need pseudorandom polynomial families of the kind studied in \cite{GKSS17,FSV18}.
+
+\paragraph{Proposed approach.}
+The author proposes to attack Open problem~\ref{prob:mincirc} with the balanced-cut decomposition of \cite{OAI-HC}, in three steps, the first two of which are available.
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item \emph{Evaluations decide identities.} By Theorem~\ref{thm:gen} and $\deg C\le2^{|C|}$, a candidate $C$ with $|C|\le s^c$ is compared with $f$ on random points of $E^n$ with $|E|>2\max(2^{s^c},D)$, whose elements have $O(s^c+\log D)$ bits.
+\item \emph{Evaluations give row parts.} For rows $R_1,\ldots,R_d$, the formula case of Lemma~\ref{lem:sml} writes the value of $\SML_R(f)$ at a point as a fixed linear combination of $(D+1)^d$ values of $f$, which is polynomial when $d\log(D+1)=O(\log n)$.
+\item \emph{Ranks on balanced cuts.} By \cite[Lemma 3.3]{OAI-HC}, if $L_K(f)\le s$, then $\SML_R(f)$ is a sum of at most $2^d$ tensors, each of rank at most $2^{O(d)}(s+1)$ on its own balanced cut. The rank of a polynomial on one fixed cut is the rank of its matrix of values at random points of the two sides, by Lemma~\ref{lem:agree} applied to a minor. The open step is to recover the summands from such values, and to show that the price of \cite[Theorem 3.1]{OAI-HC} is tight for the families that $\mathrm{Choose}$ outputs, so that the measure determines $L_K$ up to the factor $\beta$ and the power $c$ of Definition~\ref{def:options}.
+\end{enumerate}
 
 \begin{remark}[The degree cap is needed]\label{rem:degcap}
 If $2^k>N^3$, every circuit $C$ over $\F_{2^k}$ with $\deg C\le N^2$ and $\agr_{\F_{2^k}^{N^2}}(C,\HC_N)>1/N$ has $P_C=\HC_N$.
@@ -543,6 +558,9 @@ The author is responsible for the content of the paper.
 \bibitem{Bur00} P.~B\"urgisser. \emph{Completeness and Reduction in Algebraic Complexity Theory}. Springer, 2000.
 \bibitem{DL78} R.~A.~DeMillo and R.~J.~Lipton. A probabilistic remark on algebraic program testing. \emph{Inform. Process. Lett.}, 7(4):193--195, 1978.
 \bibitem{FKS16} M.~A.~Forbes, M.~Kumar and R.~Saptharishi. Functional lower bounds for arithmetic circuits and connections to Boolean circuit complexity. In \emph{CCC 2016}, LIPIcs 50, article 33, 2016. arXiv:1605.04207.
+\bibitem{FSV18} M.~A.~Forbes, A.~Shpilka and B.~L.~Volk. Succinct hitting sets and barriers to proving lower bounds for algebraic circuits. \emph{Theory of Computing}, 14, 2018. Preliminary version in \emph{STOC 2017}.
+\bibitem{GKSS17} J.~A.~Grochow, M.~Kumar, M.~Saks and S.~Saraf. Towards an algebraic natural proofs barrier via polynomial identity testing. arXiv:1701.01717, 2017.
+\bibitem{KC00} V.~Kabanets and J.-Y.~Cai. Circuit minimization problem. In \emph{STOC 2000}, pages 73--79, 2000.
 \bibitem{Sch80} J.~T.~Schwartz. Fast probabilistic algorithms for verification of polynomial identities. \emph{J. ACM}, 27(4):701--717, 1980.
 \bibitem{Val79} L.~G.~Valiant. Completeness classes in algebra. In \emph{STOC 1979}, pages 249--261, 1979.
 \bibitem{Zip79} R.~Zippel. Probabilistic algorithms for sparse polynomials. In \emph{EUROSAM 1979}, LNCS 72, pages 216--226, 1979.
