@@ -60,6 +60,7 @@ Theorem~\ref{thm:gen} is the Schwartz--Zippel lemma \cite{DL78,Zip79,Sch80}, and
 \section{Preliminaries}\label{sec:prelim}
 
 $K$ is a field and $[n]=\{1,\ldots,n\}$.
+We identify the variable $x_i$ with $i\in[n]$, so a set of variables is a subset of $[n]$.
 Logarithms have base two, as in \cite{OAI-PTG}.
 
 \begin{definition}[Polynomials and rows]\label{def:rows}
@@ -69,7 +70,7 @@ Let $P\in K[x_1,\ldots,x_n]$.
 \item For $T\subseteq[n]$: $\mathbf 1_T\in\cube n$ is its indicator and $x^T=x^{\mathbf 1_T}$.
 \item $[x^\alpha]P$ is the coefficient of $x^\alpha$ in $P$.
 \item $\mathrm{ml}(P)=\sum_\alpha[x^\alpha]P\cdot x^{\mathrm{supp}(\alpha)}$.
-\item Rows are disjoint sets of variables $R_1,\ldots,R_d$, and $\mathcal T_R=\{T\subseteq\bigcup_rR_r:\ |T\cap R_r|=1\text{ for all }r\in[d]\}$.
+\item Rows are disjoint sets $R_1,\ldots,R_d\subseteq[n]$, and $\mathcal T_R=\{T\subseteq\bigcup_rR_r:\ |T\cap R_r|=1\text{ for all }r\in[d]\}$.
 \item $\SML_R(P)=\sum_{T\in\mathcal T_R}[x^T]P\cdot x^T$, and $P$ is \emph{set-multilinear} if $P=\SML_R(P)$.
 \item $\Ole=\{\mathbf 1_S:\ S\subseteq\bigcup_rR_r,\ |S\cap R_r|\le1\text{ for all }r\in[d]\}\subseteq\cube n$.
 \end{itemize}
