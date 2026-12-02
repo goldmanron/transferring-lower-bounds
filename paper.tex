@@ -50,6 +50,7 @@ The size bound in Theorem~\ref{thm:ff} depends on Theorem~\ref{thm:oai}, and Cor
 Theorem~\ref{thm:ff} and Algorithm~\ref{alg:ext} give the least extension degree from which agreement at rate $\alpha$ and degree at most $d$ forces computation.
 For $f$ set-multilinear on $d$ rows: agreement on the cube points with at most one $1$ per row fixes the set-multilinear part of the output (Theorem~\ref{thm:transfer}); excess degree $e$ costs a factor of about $n^e$ (Theorem~\ref{thm:excess}); extraction costs $2\cdot3^d$ (Lemma~\ref{lem:sml}).
 These give Corollary~\ref{cor:witness}, the limit Theorem~\ref{thm:capsharp} and the application Theorem~\ref{thm:parity}.
+Section~\ref{sec:avg} and the cube sections are independent; Conjecture~\ref{conj:sample} links them, with the state sums of Section~\ref{sec:witness} as the sampled family.
 We prove no new lower bound for computing a polynomial.
 
 \paragraph{Related work.}
@@ -220,6 +221,7 @@ Then there are projections $\pi_m$ with $g_m=f_{n(m)}\circ\pi_m$, $n(m)\le m^{O(
 For $f=\HC$ over every field and $f=\per$ outside characteristic $2$, the projections exist by $\mathsf{VNP}$-completeness \cite{Val79,Bur00}.
 Replacing each input $x_i$ of $C$ by $\pi_m(x_i)$ gives a circuit $C'$ with $|C'|\le|C|$, $P_{C'}=P_C\circ\pi_m$ and $\agr_{S_m}(C',g_m)=\Pr_{b\sim\mathcal D_m}[P_C(b)=f_{n(m)}(b)]$.
 So Theorem~\ref{thm:gen} and the degree bound give the conjecture for circuits of size $s$ when $|S_m|>2\max(2^s,\deg g_m)$; the conjecture asks for sets $S_m$ whose elements have $m^{O(1)}$ bits.
+The state sums $Z_{G,q}$ of Definition~\ref{def:state} are a natural choice of $g$: they are in $\mathsf{VNP}$, being sums over $a\in[q]^E$ of products of variables selected by $a$, and Theorem~\ref{thm:ptg} claims for them the concrete bounds that Section~\ref{sec:witness} carries to the cube.
 
 \begin{problem}[Approximate search for minimum circuits]\label{prob:mincirc}
 Find a randomized algorithm that, given $s$ and evaluations of a polynomial $f$ at points it chooses, outputs a circuit $C$ with $P_C=f$ and $|C|\le\gamma(L_K(f))$ whenever $L_K(f)\le s$, for a slowly growing $\gamma$, faster than exhaustive search over circuits of size $\gamma(s)$.
@@ -531,7 +533,7 @@ The size in item~3 has the form of the grid bound of \cite{OAI-PTG} and is inher
 \item \emph{The gap.} For the grid, Corollary~\ref{cor:witness} holds up to degree $d+\Theta(\sqrt r)$ and Theorem~\ref{thm:capsharp} gives linear size at $d+|E|<3d$. What happens in between?
 \item \emph{The whole cube.} Theorem~\ref{thm:capsharp} agrees with $Z_{G,q}$ only on $\Ole$. Does agreement on all of $\cube n$ at degree $d+|E|$ still need large circuits?
 \item \emph{The factor $n^e$.} Is the loss $n^e$ in Theorem~\ref{thm:excess} necessary?
-\item \emph{A fixed field.} Theorem~\ref{thm:ff} needs $p^k>\max(d,N)/\alpha$. Is there an average-case bound for $\HC_N$ over a fixed finite field at a constant agreement rate?
+\item \emph{A fixed field.} Theorem~\ref{thm:ff} needs $p^k>\max(d,N)/\alpha$. Is there an average-case bound for $\HC_N$ over a fixed finite field at a constant agreement rate? Conjecture~\ref{conj:sample} proposes one, for circuits of every degree, under a distribution sampled through a projection.
 \end{enumerate}
 
 \section*{Acknowledgments}
