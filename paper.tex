@@ -14,6 +14,9 @@
 \newtheorem{conjecture}[theorem]{Conjecture}
 \newtheorem{problem}[theorem]{Open problem}
 \renewcommand{\qedsymbol}{$\blacksquare$}
+\binoppenalty=10000
+\relpenalty=10000
+\emergencystretch=3em
 \newcommand{\HC}{\mathrm{HC}}
 \newcommand{\per}{\operatorname{per}}
 \newcommand{\agr}{\operatorname{agr}}
@@ -32,7 +35,7 @@ A lower bound for circuits that compute a polynomial $f$ does not bound circuits
 We show that it does over large enough extension fields at a degree cap, with a procedure for the least extension degree, and on the Boolean cube for set-multilinear $f$ at output degree close to its degree, by three unconditional steps.
 With bounds claimed in two unrefereed 2026 preprints, this gives average-case bounds for the Hamiltonian cycle polynomial and the permanent, cube bounds for state sums, and a language in $\oplus\mathsf P$ that needs size $n^{\Omega((\log n)^{1/12})}$ at its least output degree over $\F_2$.
 
-The author proposes (Conjecture~\ref{conj:sample}, Open problem~\ref{prob:mincirc}) that sampling through a projection from a $\mathsf{VNP}$ family with a concrete bound carries that bound to a $\mathsf{VNP}$-complete polynomial for circuits of every degree, over every field, and that the resulting check by sampling gives a randomized search algorithm for approximate minimum circuits faster than exhaustive search.
+The author proposes (Conjecture~\ref{conj:sample}, Open problem~\ref{prob:mincirc}) that sampling through a projection from a $\mathsf{VNP}$ family with a concrete bound carries that bound to a $\mathsf{VNP}$-complete polynomial for circuits of every degree, over every field, and proposes this transfer, with the balanced-cut tensors of \cite{OAI-HC}, as a route to a randomized polynomial-time algorithm for $\mathrm{GapMCSP}$ for arithmetic circuits over every field, given an evaluation oracle.
 \textit{This is a draft, posted to record this proposal; a revised version will follow.}
 \end{abstract}
 
@@ -82,9 +85,11 @@ Let $P\in K[x_1,\ldots,x_n]$.
 \item A \emph{circuit} over $K$ is a directed acyclic graph with one output, inputs the variables and elements of $K$, and gates $+,-,\times$ of fan-in two. A \emph{formula} is a circuit whose graph is a tree.
 \item $|C|$ is the number of gates of $C$, $P_C$ its output polynomial and $\deg C=\deg P_C$.
 \item For $A\subseteq K^n$: $C\equiv_Af$ if $P_C(a)=f(a)$ for all $a\in A$.
-\item For finite nonempty $S_1,\ldots,S_n\subseteq K$ and $S=S_1\times\cdots\times S_n$: $\agr_S(C,f)=|\{a\in S:\ P_C(a)=f(a)\}|/|S|$. For finite $S\subseteq K$, $\agr_S=\agr_{S^n}$.
-\item $L_K(f)=\min\{|C|:\ C\text{ a circuit over }K,\ P_C=f\}$.
-\item $\ell_K(f)=\min\{|C|:\ C\text{ a formula over }K,\ P_C=f\}$.
+\item For finite nonempty $S_1,\ldots,S_n\subseteq K$ and $S=S_1\times\cdots\times S_n$,
+\[
+\agr_S(C,f)=|\{a\in S:\ P_C(a)=f(a)\}|/|S|.
+\]
+\item $L_K(f)$ is the least size of a circuit $C$ over $K$ with $P_C=f$, and $\ell_K(f)$ the least size of such a formula.
 \end{itemize}
 \end{definition}
 
@@ -170,7 +175,7 @@ k_0=\lfloor\log_p(\max(d,N)/\alpha)\rfloor+1.
 \]
 For every $k\ge k_0$, $q=p^k$ and circuit $C$ over $\F_q$,
 \[
-\deg C\le d\ \text{ and }\ \agr_{\F_q}(C,\HC_N)\ge\alpha\quad\Longrightarrow\quad P_C=\HC_N.
+\deg C\le d\ \text{ and }\ \agr_{\F_q^{N^2}}(C,\HC_N)\ge\alpha\quad\Longrightarrow\quad P_C=\HC_N.
 \]
 Assume Theorem~\ref{thm:oai}.
 If $N\ge N_0(p)$, then such $C$ has $|C|\ge\exp\big(c(\log N)^2/(\log\log N)^2\big)$.
@@ -180,9 +185,9 @@ Both statements hold for $\per_N$ when $p\ne2$.
 Let $k\ge k_0$ and $q=p^k$.
 Then $q\ge p^{k_0}>\max(d,N)/\alpha$, so
 \[
-\agr_{\F_q}(C,\HC_N)\ge\alpha>\max(d,N)/q\ge\max(\deg C,N)/q.
+\agr_{\F_q^{N^2}}(C,\HC_N)\ge\alpha>\max(d,N)/q\ge\max(\deg C,N)/q.
 \]
-Theorem~\ref{thm:gen} with $K=S=\F_q$ and $D=N$ gives $P_C=\HC_N$ and $|C|\ge L_{\F_q}(\HC_N)$.
+Theorem~\ref{thm:gen} with $K=\F_q$, $S_i=\F_q$ for all $i$ and $D=N$ gives $P_C=\HC_N$ and $|C|\ge L_{\F_q}(\HC_N)$.
 Theorem~\ref{thm:oai} applies to $\F_q$, of characteristic $p$, and $N_0(p)$ does not depend on $k$.
 The same proof works for $\per_N$.
 \end{proof}
@@ -206,30 +211,64 @@ Write $\alpha=a/b$.
 The comparison $p^k>B$ is $a\,p^k>b\max(d,N)$, and the loop stops at the first $k$ where it holds, so $a\,p^k\le p\,b\max(d,N)$ throughout.
 \end{proof}
 
-Theorem~\ref{thm:gen} needs no degree cap once the sample set is large enough for the size in question: a circuit $C$ has $\deg C\le2^{|C|}$, since a product gate at most doubles the degree, so for $|S|>\max(2^s,D)/\alpha$ every circuit $C$ with $|C|\le s$ and $\agr_S(C,f)\ge\alpha$ has $P_C=f$.
+Theorem~\ref{thm:gen} needs no degree cap once the sample set is large enough for the size in question: a circuit $C$ has $\deg C\le2^{|C|}$, since a product gate at most doubles the degree, so for $|S|>\max(2^s,D)/\alpha$ every circuit $C$ with $|C|\le s$ and $\agr_{S^n}(C,f)\ge\alpha$ has $P_C=f$.
 We conjecture that sampling through a projection from a family with a concrete bound carries that bound to a $\mathsf{VNP}$-complete polynomial, for circuits of every degree and over every field.
 
+\begin{definition}[Bounded families and options]\label{def:options}
+A \emph{bounded family} over $K$ is a pair $(g,B)$ of a family $g=(g_m)_{m\ge1}$ in $\mathsf{VNP}$ and a function $B:\mathbb N\to\mathbb N$ with $L_K(g_m)\ge B(m)$ for all $m$.
+It is \emph{proper} if $B(m)$ is computable in time $m^{O(1)}$ and the bound is tight: there are $\beta>0$ and $c\ge1$ with $L_K(g_m)\le\beta\,B(m)^c$ for all $m$.
+For a set $\mathcal G$ of bounded families and a polynomial $f_n$,
+\[
+\mathrm{Opt}_{\mathcal G}(f_n)=\{(g,B,m,\pi):\ (g,B)\in\mathcal G,\ m\ge1,\ \pi\text{ a projection with }g_m=f_n\circ\pi\}.
+\]
+\end{definition}
+
 \begin{conjecture}[Transfer by sampling from $\mathsf{VNP}$]\label{conj:sample}
-Let $K$ be a field, let $f=(f_n)$ be $\mathsf{VNP}$-complete over $K$ under projections, and let $g=(g_m)\in\mathsf{VNP}$ have $L_K(g_m)\ge B(m)$.
-Then there are projections $\pi_m$ with $g_m=f_{n(m)}\circ\pi_m$, $n(m)\le m^{O(1)}$, finite sets $S_m\subseteq K$ and an absolute $\varepsilon>0$ such that, with $\mathcal D_m$ the distribution of $\pi_m(a)$ for $a$ uniform in $S_m^m$:
-\begin{enumerate}\setlength{\itemsep}{0pt}
-\item $\mathcal D_m$ is samplable in time $m^{O(1)}$;
-\item every circuit $C$ over $K$, of any degree, with $\Pr_{b\sim\mathcal D_m}[P_C(b)=f_{n(m)}(b)]\ge1/2$ has $|C|\ge B(m)^{\varepsilon}$.
-\end{enumerate}
+Let $K$ be a field, $f=(f_n)$ a family that is $\mathsf{VNP}$-complete over $K$ under projections, and $\mathcal G$ a finite set of proper bounded families over $K$.
+There are $\varepsilon,\delta>0$ and a procedure $\mathrm{Choose}$ that, on every $n$ for which some $(g,B,m,\pi)\in\mathrm{Opt}_{\mathcal G}(f_n)$ has $m\ge n^\delta$, runs in time $n^{O(1)}$ and outputs such a $(g,B,m,\pi)$ and a finite $S\subseteq K$ whose elements have $n^{O(1)}$ bits, such that every circuit $C$ over $K$ satisfies
+\[
+\Pr_{a\sim U(S^m)}\big[P_C(\pi(a))=f_n(\pi(a))\big]\ge\tfrac12\quad\Longrightarrow\quad|C|\ge B(m)^{\varepsilon}.
+\]
 \end{conjecture}
 
-For $f=\HC$ over every field and $f=\per$ outside characteristic $2$, the projections exist by $\mathsf{VNP}$-completeness \cite{Val79,Bur00}.
-Replacing each input $x_i$ of $C$ by $\pi_m(x_i)$ gives a circuit $C'$ with $|C'|\le|C|$, $P_{C'}=P_C\circ\pi_m$ and $\agr_{S_m}(C',g_m)=\Pr_{b\sim\mathcal D_m}[P_C(b)=f_{n(m)}(b)]$.
-So Theorem~\ref{thm:gen} and the degree bound give the conjecture for circuits of size $s$ when $|S_m|>2\max(2^s,\deg g_m)$; the conjecture asks for sets $S_m$ whose elements have $m^{O(1)}$ bits.
-The state sums $Z_{G,q}$ of Definition~\ref{def:state} are a natural choice of $g$: they are in $\mathsf{VNP}$, being sums over $a\in[q]^E$ of products of variables selected by $a$, and Theorem~\ref{thm:ptg} claims for them the concrete bounds that Section~\ref{sec:witness} carries to the cube.
+For $f=\HC$ over every field and $f=\per$ outside characteristic $2$, every family in $\mathsf{VNP}$ is a projection of $f_n$ for some $n$ polynomial in $m$ \cite{Val79,Bur00}, so such options exist for such $n$; for $\HC$ the projection of a weighted Boolean verifier is computed in polynomial time \cite[Lemma 3.4]{OAI-HC}.
+Replacing each input $x_i$ of $C$ by $\pi(x_i)$ gives a circuit $C'$ with $|C'|\le|C|$, $P_{C'}=P_C\circ\pi$ and $\agr_{S^m}(C',g_m)=\Pr_{a\sim U(S^m)}[P_C(\pi(a))=f_n(\pi(a))]$.
+So Theorem~\ref{thm:gen} and the degree bound give the conclusion for circuits of size $s$ when $|S|>2\max(2^s,\deg g_m)$; the conjecture asks for $S$ whose elements have $n^{O(1)}$ bits.
+It does not ask $\mathrm{Choose}$ for the option with the largest bound.
+Since a proper bound is tight, $B(m)\le L_K(g_m)\le\beta\,B(m)^c$ determines $L_K(g_m)$ up to the factor $\beta$ and the power $c$, which is the approximation that Open problem~\ref{prob:mincirc} asks for.
+The state sums $Z_{G,q}$ of Definition~\ref{def:state} are natural candidates for $g$: they are in $\mathsf{VNP}$, being sums over $a\in[q]^E$ of products of variables selected by $a$, and Theorem~\ref{thm:ptg} claims for them the concrete bounds that Section~\ref{sec:witness} carries to the cube.
+These bounds are not known to be tight: for the $r\times r$ grid, dynamic programming over the $r$ edges between consecutive columns gives circuits of size $q^{O(r)}$, against the lower bound $q^{c_{\mathrm g}\sqrt r}$.
 
-\begin{problem}[Approximate search for minimum circuits]\label{prob:mincirc}
-Find a randomized algorithm that, given $s$ and evaluations of a polynomial $f$ at points it chooses, outputs a circuit $C$ with $P_C=f$ and $|C|\le\gamma(L_K(f))$ whenever $L_K(f)\le s$, for a slowly growing $\gamma$, faster than exhaustive search over circuits of size $\gamma(s)$.
-By Theorem~\ref{thm:gen}, a candidate $C$ with $|C|\le\gamma(s)$ is checked by its agreement with $f$ on random points of $S^n$ with $|S|>2\max(2^{\gamma(s)},\deg f)$, and Conjecture~\ref{conj:sample} would allow points of polynomial bit length.
+In the case of \cite{OAI-HC} without ports, the bound of Theorem~\ref{thm:oai} is itself obtained in this way.
+It is proved for one explicit witness polynomial, written as a sum over the accepted guesses of a weighted Boolean verifier of size $s$.
+By \cite[Lemma 3.4]{OAI-HC} this sum is a projection of $\HC_M$ with $M=O(s+1)$, and of $\per_M$ outside characteristic $2$; since a projection does not increase circuit size, the bound passes to $\HC_M$ and $\per_M$ \cite[proof of Theorem 1.1]{OAI-HC}.
+The projection maps the entries of $X$ to variables, constants in $K$ and $0$; its graph has in- and out-degree at most $3$, and each variable labels one arc.
+So the bound holds for the sum over the set $A\subseteq\mathrm{Cyc}_M$ of Hamiltonian cycles of that explicit graph, of the products of the arc labels.
+It cannot hold for every $A\subseteq S_M$: for $A=\{\mathrm{id}\}$ the sum is a single monomial, with a circuit of size $M$.
+Conjecture~\ref{conj:sample} asks that this transfer through projections survive when computing is replaced by agreement on sampled points.
+
+\begin{problem}[Algebraic $\mathrm{GapMCSP}$ over every field]\label{prob:mincirc}
+Let $K$ be a field.
+Find $c\ge1$ and a randomized algorithm that, given $n$, $s$, $D$ and an oracle for the values of a polynomial $f\in K[x_1,\ldots,x_n]$ with $\deg f\le D$ at points of $E^n$, for extension fields $E\supseteq K$ of its choice, runs in time $(nDs)^{O(1)}$ and with probability at least $2/3$:
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item accepts if $L_K(f)\le s$, and rejects if $L_K(f)>s^c$;
+\item if $L_K(f)\le s$, outputs a circuit $C$ over $K$ with $P_C=f$ and $|C|\le s^c$.
+\end{enumerate}
 \end{problem}
 
+For Boolean circuits given by truth tables, a polynomial-time algorithm for the analogous gap problem would break every pseudorandom function family \cite{KC00}, so it would contradict the existence of one-way functions.
+Open problem~\ref{prob:mincirc} is posed for arithmetic circuits with an evaluation oracle, where the corresponding barrier would need pseudorandom polynomial families of the kind studied in \cite{GKSS17,FSV18}.
+
+\paragraph{Proposed approach.}
+The author proposes to attack Open problem~\ref{prob:mincirc} with the balanced-cut decomposition of \cite{OAI-HC}, in three steps, the first two of which are available.
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item \emph{Evaluations decide identities.} By Theorem~\ref{thm:gen} and $\deg C\le2^{|C|}$, a candidate $C$ with $|C|\le s^c$ is compared with $f$ on random points of $E^n$ with $|E|>2\max(2^{s^c},D)$, whose elements have $O(s^c+\log D)$ bits.
+\item \emph{Evaluations give row parts.} For rows $R_1,\ldots,R_d$, the formula case of Lemma~\ref{lem:sml} writes the value of $\SML_R(f)$ at a point as a fixed linear combination of $(D+1)^d$ values of $f$, which is polynomial when $d\log(D+1)=O(\log n)$.
+\item \emph{Ranks on balanced cuts.} By \cite[Lemma 3.3]{OAI-HC}, if $L_K(f)\le s$, then $\SML_R(f)$ is a sum of at most $2^d$ tensors, each of rank at most $2^{O(d)}(s+1)$ on its own balanced cut. The rank of a polynomial on one fixed cut is the rank of its matrix of values at random points of the two sides, by Lemma~\ref{lem:agree} applied to a minor. The open step is to recover the summands from such values, and to show that the price of \cite[Theorem 3.1]{OAI-HC} is tight for the families that $\mathrm{Choose}$ outputs, so that the measure determines $L_K$ up to the factor $\beta$ and the power $c$ of Definition~\ref{def:options}.
+\end{enumerate}
+
 \begin{remark}[The degree cap is needed]\label{rem:degcap}
-If $2^k>N^3$, every circuit $C$ over $\F_{2^k}$ with $\deg C\le N^2$ and $\agr_{\F_{2^k}}(C,\HC_N)>1/N$ has $P_C=\HC_N$.
+If $2^k>N^3$, every circuit $C$ over $\F_{2^k}$ with $\deg C\le N^2$ and $\agr_{\F_{2^k}^{N^2}}(C,\HC_N)>1/N$ has $P_C=\HC_N$.
 
 Without a cap this fails: over $\F_q$ every function $\F_q^{N\times N}\to\F_q$ is computed by a polynomial of degree at most $N^2(q-1)$, for which the threshold exceeds one.
 So the extension degree $k_0$ grows with the degree cap $d$, and Theorem~\ref{thm:ff} says nothing about circuits of unbounded degree over a fixed field.
@@ -519,6 +558,9 @@ The author is responsible for the content of the paper.
 \bibitem{Bur00} P.~B\"urgisser. \emph{Completeness and Reduction in Algebraic Complexity Theory}. Springer, 2000.
 \bibitem{DL78} R.~A.~DeMillo and R.~J.~Lipton. A probabilistic remark on algebraic program testing. \emph{Inform. Process. Lett.}, 7(4):193--195, 1978.
 \bibitem{FKS16} M.~A.~Forbes, M.~Kumar and R.~Saptharishi. Functional lower bounds for arithmetic circuits and connections to Boolean circuit complexity. In \emph{CCC 2016}, LIPIcs 50, article 33, 2016. arXiv:1605.04207.
+\bibitem{FSV18} M.~A.~Forbes, A.~Shpilka and B.~L.~Volk. Succinct hitting sets and barriers to proving lower bounds for algebraic circuits. \emph{Theory of Computing}, 14, 2018. Preliminary version in \emph{STOC 2017}.
+\bibitem{GKSS17} J.~A.~Grochow, M.~Kumar, M.~Saks and S.~Saraf. Towards an algebraic natural proofs barrier via polynomial identity testing. arXiv:1701.01717, 2017.
+\bibitem{KC00} V.~Kabanets and J.-Y.~Cai. Circuit minimization problem. In \emph{STOC 2000}, pages 73--79, 2000.
 \bibitem{Sch80} J.~T.~Schwartz. Fast probabilistic algorithms for verification of polynomial identities. \emph{J. ACM}, 27(4):701--717, 1980.
 \bibitem{Val79} L.~G.~Valiant. Completeness classes in algebra. In \emph{STOC 1979}, pages 249--261, 1979.
 \bibitem{Zip79} R.~Zippel. Probabilistic algorithms for sparse polynomials. In \emph{EUROSAM 1979}, LNCS 72, pages 216--226, 1979.

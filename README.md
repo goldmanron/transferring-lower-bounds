@@ -11,17 +11,17 @@
 
 A lower bound for circuits that compute a polynomial f does not bound circuits that only agree with f on a set of points. We show that it does over large enough extension fields at a degree cap, with a procedure for the least extension degree, and on the Boolean cube for set-multilinear f at output degree close to its degree, by three unconditional steps. With bounds claimed in two unrefereed 2026 preprints, this gives average-case bounds for the Hamiltonian cycle polynomial and the permanent, cube bounds for state sums, and a language in ⊕P that needs size n^Ω((log n)^{1/12}) at its least output degree over 𝔽₂.
 
-The author proposes (Conjecture 3.7, Open problem 3.8) that sampling through a projection from a VNP family with a concrete bound carries that bound to a VNP-complete polynomial for circuits of every degree, over every field, and that the resulting check by sampling gives a randomized search algorithm for approximate minimum circuits faster than exhaustive search.
+The author proposes (Conjecture 3.8, Open problem 3.9) that sampling through a projection from a VNP family with a concrete bound carries that bound to a VNP-complete polynomial for circuits of every degree, over every field, and proposes this transfer, with the balanced-cut tensors of OpenAI's Hamiltonian-cycle preprint, as a route to a randomized polynomial-time algorithm for GapMCSP for arithmetic circuits over every field, given an evaluation oracle.
 
 *This is a draft, posted to record this proposal; a revised version will follow.*
 
 ## Status
 
-Draft preprint, not peer reviewed. The size bounds for the Hamiltonian cycle polynomial and the permanent, the cube bounds for state sums and the ⊕P application are conditional on lower bounds claimed in two unrefereed 2026 preprints; the paper states which results are conditional. The ⊕P result is not a Boolean circuit lower bound. Conjecture 3.7 and Open problem 3.8 are the author's proposal and are not proved. AI assistance is disclosed in the Acknowledgments.
+Draft preprint, not peer reviewed. The size bounds for the Hamiltonian cycle polynomial and the permanent, the cube bounds for state sums and the ⊕P application are conditional on lower bounds claimed in two unrefereed 2026 preprints; the paper states which results are conditional. The ⊕P result is not a Boolean circuit lower bound. Conjecture 3.8 and Open problem 3.9 are the author's proposal and are not proved. AI assistance is disclosed in the Acknowledgments.
 
 ## Versions
 
-- Current: draft (9 pages), 2 December 2026. It adds Conjecture 3.7 and Open problem 3.8, and treats circuits only, with formulas as a special case.
+- Current: draft (9 pages), 2 December 2026. It adds Conjecture 3.8 and Open problem 3.9, and treats circuits only, with formulas as a special case.
 - The first version (19 pages) is at the tag [v1.0](https://github.com/goldmanron/transferring-lower-bounds/tree/v1.0).
 
 ## Citation
