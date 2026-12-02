@@ -4,16 +4,29 @@
 
 **Ron Goldman**, December 2026
 
-- Paper: [paper.pdf](paper.pdf) (19 pages)
+- Paper: [paper.pdf](paper.pdf) (10 pages)
 - LaTeX source: [paper.tex](paper.tex) (compiles with `pdflatex paper.tex`, run twice)
 
 ## Abstract
 
-Formal lower bounds for arithmetic circuits transfer to circuits that only agree with the target on a set of points when degree or structure prevents the circuit from hiding extra terms. We make this precise for the bounds of three 2026 preprints, not yet refereed, that prove VP ≠ VNP, one of them by separating Valiant's hierarchy. With no further hypothesis, the Hamiltonian cycle polynomial and, outside characteristic 2, the permanent keep their bounds under agreement on a large fraction of Sⁿ, and state sums keep theirs under agreement on the cube at output degree d plus a lower-order excess. Over 𝔽₂ this gives an AND-depth separation for a promise problem in AC⁰ and a language in ⊕P that needs size n^Ω((log n)^{1/12}) at its least possible output degree. Counting Hamiltonian cycles mod p has polynomial-size Boolean circuits exactly when the Hamiltonian cycle polynomial has polynomial-size circuits over 𝔽ₚ agreeing with it on the cube. Under hypotheses not known to hold for any field or prime, we get cube bounds for two further witnesses and a Boolean bound n^{1+δ_p}/20 for universal counting mod p.
+A lower bound for arithmetic circuits that compute a polynomial f does not bound circuits that only agree with f on a set of points. We show that it does in two settings: agreement on a fraction of the points of a large enough extension field, and agreement on the Boolean cube when f is set-multilinear on d rows and the output degree of the circuit is close to d.
+
+For the first, given a prime p, a rate α and a degree cap d, a short procedure finds the least k₀ such that over every 𝔽_{p^k}, k ≥ k₀, a circuit of degree at most d that agrees with f on an α fraction of the points computes f. With the bound claimed in a 2026 preprint, this gives average-case bounds for the Hamiltonian cycle polynomial and the permanent.
+
+For the cube, three steps are proved with no hypothesis. Agreement on the points with at most one 1 per row fixes the set-multilinear part of the multilinearized output. An excess degree e costs a factor nᵉ. Extracting the set-multilinear part costs a factor 3ᵈ.
+
+We apply this to the state-sum lower bounds claimed in a second 2026 preprint. Neither preprint has been refereed. If they hold, grids, binary trees and trees keep their bounds for circuits, ABPs and formulas that agree with them on the cube at output degree d plus a lower-order excess. Over 𝔽₂ this gives a language in ⊕P that needs size n^Ω((log n)^{1/12}) for circuits of its least possible output degree.
+
+We also prove a limit: at output degree d+|E| every state sum has a circuit of linear size that agrees with it on these points.
 
 ## Status
 
-Preprint, not peer reviewed. The results build on 2026 preprints that have not been refereed; the paper states which results depend on which preprint. AI assistance is disclosed in the Acknowledgments.
+Preprint, not peer reviewed. The size bounds for the Hamiltonian cycle polynomial and the permanent, the cube bounds for state sums and the ⊕P application are conditional on lower bounds claimed in two unrefereed 2026 preprints; the paper states which results are conditional. The ⊕P result is not a Boolean circuit lower bound. AI assistance is disclosed in the Acknowledgments.
+
+## Versions
+
+- Current: short version (10 pages), 2 December 2026. It adds the extension-field section to the 8-page file published as Zenodo v3.
+- The first version (19 pages) is at the tag [v1.0](https://github.com/goldmanron/transferring-lower-bounds/tree/v1.0).
 
 ## Citation
 

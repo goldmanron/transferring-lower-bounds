@@ -2,8 +2,17 @@
   "title": "Transferring algebraic circuit lower bounds to the average case and the Boolean cube",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "creators": [{"name": "Goldman, Ron"}],
-  "description": "Formal lower bounds for arithmetic circuits transfer to circuits that only agree with the target on a set of points when degree or structure prevents the circuit from hiding extra terms. We make this precise for the bounds of three 2026 preprints, not yet refereed, that prove VP != VNP. Results include average-case bounds for the Hamiltonian cycle polynomial and the permanent, cube lower bounds for state sums at bounded output degree, an AND-depth separation over F_2 for a promise problem in AC^0, a language in parity-P that needs size n^Omega((log n)^{1/12}) at its least possible output degree, and an equivalence between Boolean circuits for counting Hamiltonian cycles mod p and arithmetic circuits agreeing with the Hamiltonian cycle polynomial on the cube.",
-  "keywords": ["algebraic circuits", "functional lower bounds", "Boolean cube", "parity-P", "VP vs VNP"],
+  "creators": [
+    {
+      "name": "Goldman, Ron"
+    }
+  ],
+  "description": "A lower bound for arithmetic circuits that compute a polynomial f does not bound circuits that only agree with f on a set of points. We show that it does in two settings: agreement on a fraction of the points of a large enough extension field, and agreement on the Boolean cube when f is set-multilinear on d rows and the output degree of the circuit is close to d. For the first, a short procedure finds the least k_0 such that over every F_{p^k}, k >= k_0, a circuit of degree at most d that agrees with f on an alpha fraction of the points computes f; with the bound claimed in a 2026 preprint this gives average-case bounds for the Hamiltonian cycle polynomial and the permanent. For the cube, three steps are proved with no hypothesis: agreement on the points with at most one 1 per row fixes the set-multilinear part of the multilinearized output; an excess degree e costs a factor n^e; extracting the set-multilinear part costs a factor 3^d. We apply this to the state-sum lower bounds claimed in a second 2026 preprint. Neither preprint has been refereed. If they hold, grids, binary trees and trees keep their bounds for circuits, ABPs and formulas that agree with them on the cube at output degree d plus a lower-order excess, and over F_2 there is a language in parity-P that needs size n^Omega((log n)^{1/12}) for circuits of its least possible output degree. We also prove a limit: at output degree d+|E| every state sum has a circuit of linear size that agrees with it on these points. AI assistance is disclosed in the Acknowledgments.",
+  "keywords": [
+    "algebraic circuits",
+    "functional lower bounds",
+    "Boolean cube",
+    "parity-P"
+  ],
   "access_right": "open"
 }

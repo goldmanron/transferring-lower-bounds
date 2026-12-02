@@ -5,9 +5,9 @@ title: "Transferring algebraic circuit lower bounds to the average case and the 
 authors:
   - family-names: Goldman
     given-names: Ron
-date-released: 2026-12-01
+date-released: 2026-12-02
 doi: 10.5281/zenodo.24699162
-version: "1"
+version: "4"
 keywords:
   - algebraic circuits
   - functional lower bounds
