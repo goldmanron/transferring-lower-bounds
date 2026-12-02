@@ -28,67 +28,33 @@
 \maketitle
 
 \begin{abstract}
-A lower bound for arithmetic circuits that compute a polynomial $f$ does not bound circuits that only agree with $f$ on a set of points.
-We show that it does in two settings: agreement on a fraction of the points of a large enough extension field, and agreement on the Boolean cube when $f$ is set-multilinear on $d$ rows and the output degree of the circuit is close to $d$.
+A lower bound for circuits that compute a polynomial $f$ does not bound circuits that only agree with $f$ on a set of points.
+We show that it does over large enough extension fields at a degree cap, with a procedure for the least extension degree, and on the Boolean cube for set-multilinear $f$ at output degree close to its degree, by three unconditional steps.
+With bounds claimed in two unrefereed 2026 preprints, this gives average-case bounds for the Hamiltonian cycle polynomial and the permanent, cube bounds for state sums, and a language in $\oplus\mathsf P$ that needs size $n^{\Omega((\log n)^{1/12})}$ at its least output degree over $\F_2$.
 
-For the first, given a prime $p$, a rate $\alpha$ and a degree cap $d$, a short procedure finds the least $k_0$ such that over every $\F_{p^k}$, $k\ge k_0$, a circuit of degree at most $d$ that agrees with $f$ on an $\alpha$ fraction of the points computes $f$.
-With the bound claimed in a 2026 preprint, this gives average-case bounds for the Hamiltonian cycle polynomial and the permanent.
-
-For the cube, three steps are proved with no hypothesis.
-Agreement on the points with at most one $1$ per row fixes the set-multilinear part of the multilinearized output.
-An excess degree $e$ costs a factor $n^e$.
-Extracting the set-multilinear part costs a factor $3^d$.
-
-We apply this to the state-sum lower bounds claimed in a second 2026 preprint. Neither preprint has been refereed.
-If they hold, grids, binary trees and trees keep their bounds for circuits, ABPs and formulas that agree with them on the cube at output degree $d$ plus a lower-order excess.
-Over $\F_2$ this gives a language in $\oplus\mathsf P$ that needs size $n^{\Omega((\log n)^{1/12})}$ for circuits of its least possible output degree.
-
-We also prove a limit: at output degree $d+|E|$ every state sum has a circuit of linear size that agrees with it on these points.
-
-Section~\ref{sec:avg} ends with the author's own proposal (Conjecture~\ref{conj:sample} and Open problem~\ref{prob:mincirc}): agreement with a $\mathsf{VNP}$-complete polynomial on points sampled through a projection from a $\mathsf{VNP}$ family with a concrete lower bound should carry that bound to circuits of every degree, over every field; and the resulting check of candidates by sampling should give a randomized algorithm for the search version of approximate minimum circuit size that is faster than exhaustive search.
-
-\medskip\noindent\textit{This is a draft, posted to record the proposal of Conjecture~\ref{conj:sample} and Open problem~\ref{prob:mincirc}; a revised version will follow.}
-
-\medskip\noindent\textbf{Keywords:} algebraic circuits, functional lower bounds, Boolean cube, $\oplus\mathsf P$.
+The author proposes (Conjecture~\ref{conj:sample}, Open problem~\ref{prob:mincirc}) that sampling through a projection from a $\mathsf{VNP}$ family with a concrete bound carries that bound to a $\mathsf{VNP}$-complete polynomial for circuits of every degree, over every field, and that the resulting check by sampling gives a randomized search algorithm for approximate minimum circuits faster than exhaustive search.
+\textit{This is a draft, posted to record this proposal; a revised version will follow.}
 \end{abstract}
 
 \section{Introduction}
 
-An arithmetic circuit computes a formal polynomial.
-A circuit asked only to match values on a set of points may compute a different polynomial; for example, $x$ and $x^2$ agree at both Boolean inputs.
+A circuit asked only to match values on a set of points may compute a different polynomial; $x$ and $x^2$ agree on $\{0,1\}$.
 So a lower bound for circuits that compute $f$ does not by itself bound circuits that agree with $f$ on a fraction of $\F_q^n$ or on $\cube n$.
 
-\paragraph{Status of the bounds we use.}
-In November 2026 several preprints claimed proofs that $\mathsf{VP}\ne\mathsf{VNP}$ over every field \cite{OAI-VPVNP,OAI-HC,CL-VPVNP,OAI-PTG}.
-None has been refereed.
-We use two of them, \cite{OAI-HC} and \cite{OAI-PTG}, and only through the bounds quoted in Theorems~\ref{thm:oai} and~\ref{thm:ptg}.
-
-The size bound in Theorem~\ref{thm:ff} is conditional on Theorem~\ref{thm:oai}.
-Corollary~\ref{cor:witness} and Theorem~\ref{thm:parity}(3) are conditional on Theorem~\ref{thm:ptg}.
-All other results are unconditional and do not depend on any of these preprints.
-We use the two quoted theorems as black boxes, and no property of their proofs.
+\paragraph{Status.}
+Several November 2026 preprints claim $\mathsf{VP}\ne\mathsf{VNP}$ \cite{OAI-VPVNP,OAI-HC,CL-VPVNP,OAI-PTG}; none has been refereed.
+We use \cite{OAI-HC,OAI-PTG} only through Theorems~\ref{thm:oai} and~\ref{thm:ptg}, as black boxes.
+The size bound in Theorem~\ref{thm:ff} depends on Theorem~\ref{thm:oai}, and Corollary~\ref{cor:witness} and Theorem~\ref{thm:parity}(3) on Theorem~\ref{thm:ptg}; all other results are unconditional.
 
 \paragraph{Results.}
-In items 2--7, $f$ is set-multilinear on $d$ rows of variables.
-\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parsep}{0pt}
-\item Extension fields (Theorem~\ref{thm:ff}, Algorithm~\ref{alg:ext}): for every agreement rate $\alpha$ and degree cap $d$, the least extension degree $k_0$ from which agreement at rate $\alpha$ over $\F_{p^k}$ forces computation.
-\item Transfer (Theorem~\ref{thm:transfer}): agreement with $f$ on the cube points with at most one $1$ per row fixes the set-multilinear part of the multilinearized output.
-\item Excess degree (Theorem~\ref{thm:excess}): at output degree $d+e$ this part is the set-multilinear part of a device larger by a factor of about $n^e$.
-\item Extraction (Lemma~\ref{lem:sml}): the set-multilinear part of a circuit has a circuit larger by a factor $2\cdot3^d$.
-\item Cube bounds (Corollary~\ref{cor:witness}, conditional): bounds for state sums on grids, binary trees and trees.
-\item Limit (Theorem~\ref{thm:capsharp}): at output degree $d+|E|$ agreement on these points is easy.
-\item Application (Theorem~\ref{thm:parity}, conditional): a language in $\oplus\mathsf P$ without small degree-tight circuits over $\F_2$.
-\end{enumerate}
+Theorem~\ref{thm:ff} and Algorithm~\ref{alg:ext} give the least extension degree from which agreement at rate $\alpha$ and degree at most $d$ forces computation.
+For $f$ set-multilinear on $d$ rows: agreement on the cube points with at most one $1$ per row fixes the set-multilinear part of the output (Theorem~\ref{thm:transfer}); excess degree $e$ costs a factor of about $n^e$ (Theorem~\ref{thm:excess}); extraction costs $2\cdot3^d$ (Lemma~\ref{lem:sml}).
+These give Corollary~\ref{cor:witness}, the limit Theorem~\ref{thm:capsharp} and the application Theorem~\ref{thm:parity}.
 We prove no new lower bound for computing a polynomial.
 
 \paragraph{Related work.}
-Forbes, Kumar and Saptharishi \cite{FKS16} study circuits that agree with a polynomial on $\cube n$.
-They prove exponential lower bounds for homogeneous depth-$3$ circuits and for homogeneous depth-$4$ circuits of bounded individual degree.
-Our bounds are for general circuits, ABPs and formulas, with a cap on the output degree in place of a bound on depth, and they come from the quoted bounds rather than from a new measure.
-
-Theorem~\ref{thm:gen} is the Schwartz--Zippel lemma \cite{DL78,Zip79,Sch80} applied to $P_C-f$; we state it because it gives Theorem~\ref{thm:ff} and the procedure of Algorithm~\ref{alg:ext}.
-
-The constructions in Theorem~\ref{thm:excess} and Lemma~\ref{lem:sml} track components gate by gate, as in the usual homogenization and set-multilinearization of circuits.
+Forbes, Kumar and Saptharishi \cite{FKS16} prove functional bounds on $\cube n$ for restricted depth-$3$ and depth-$4$ circuits; ours are for general circuits, ABPs and formulas under a degree cap.
+Theorem~\ref{thm:gen} is the Schwartz--Zippel lemma \cite{DL78,Zip79,Sch80}, and Theorem~\ref{thm:excess} and Lemma~\ref{lem:sml} follow the usual gate-by-gate homogenization.
 
 \section{Preliminaries}\label{sec:prelim}
 
