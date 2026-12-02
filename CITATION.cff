@@ -1,13 +1,13 @@
 cff-version: 1.2.0
 message: "If you cite this paper, please cite it as below."
 type: article
-title: "Transferring algebraic circuit lower bounds to the average case and the Boolean cube"
+title: "Transferring algebraic circuit lower bounds to the Boolean cube"
 authors:
   - family-names: Goldman
     given-names: Ron
-date-released: 2026-12-01
+date-released: 2026-12-02
 doi: 10.5281/zenodo.24699162
-version: "1"
+version: "3"
 keywords:
   - algebraic circuits
   - functional lower bounds
