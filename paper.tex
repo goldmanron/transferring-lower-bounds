@@ -214,18 +214,27 @@ The comparison $p^k>B$ is $a\,p^k>b\max(d,N)$, and the loop stops at the first $
 Theorem~\ref{thm:gen} needs no degree cap once the sample set is large enough for the size in question: a circuit $C$ has $\deg C\le2^{|C|}$, since a product gate at most doubles the degree, so for $|S|>\max(2^s,D)/\alpha$ every circuit $C$ with $|C|\le s$ and $\agr_{S^n}(C,f)\ge\alpha$ has $P_C=f$.
 We conjecture that sampling through a projection from a family with a concrete bound carries that bound to a $\mathsf{VNP}$-complete polynomial, for circuits of every degree and over every field.
 
+\begin{definition}[Bounded families and options]\label{def:options}
+A \emph{bounded family} over $K$ is a pair $(g,B)$ of a family $g=(g_m)_{m\ge1}$ in $\mathsf{VNP}$ and a function $B:\mathbb N\to\mathbb N$ with $L_K(g_m)\ge B(m)$ for all $m$.
+It is \emph{proper} if for every $c>0$, $B(m)\ge m^c$ for all large $m$.
+For a set $\mathcal G$ of bounded families and a polynomial $f_n$,
+\[
+\mathrm{Opt}_{\mathcal G}(f_n)=\{(g,B,m,\pi):\ (g,B)\in\mathcal G,\ m\ge1,\ \pi\text{ a projection with }g_m=f_n\circ\pi\}.
+\]
+\end{definition}
+
 \begin{conjecture}[Transfer by sampling from $\mathsf{VNP}$]\label{conj:sample}
-Let $K$ be a field, let $f=(f_n)$ be $\mathsf{VNP}$-complete over $K$ under projections, and let $g=(g_m)\in\mathsf{VNP}$ have $L_K(g_m)\ge B(m)$.
-Then there are projections $\pi_m$ with $g_m=f_{n(m)}\circ\pi_m$, $n(m)\le m^{O(1)}$, finite sets $S_m\subseteq K$ and an absolute $\varepsilon>0$ such that, with $\mathcal D_m$ the distribution of $\pi_m(a)$ for $a$ uniform in $S_m^m$:
-\begin{enumerate}\setlength{\itemsep}{0pt}
-\item $\mathcal D_m$ is samplable in time $m^{O(1)}$;
-\item every circuit $C$ over $K$, of any degree, with $\Pr_{b\sim\mathcal D_m}[P_C(b)=f_{n(m)}(b)]\ge1/2$ has $|C|\ge B(m)^{\varepsilon}$.
-\end{enumerate}
+Let $K$ be a field, $f=(f_n)$ a family that is $\mathsf{VNP}$-complete over $K$ under projections, and $\mathcal G$ a finite set of proper bounded families over $K$.
+There are $\varepsilon,\delta>0$ and a procedure $\mathrm{Choose}$ that, on every $n$ for which some $(g,B,m,\pi)\in\mathrm{Opt}_{\mathcal G}(f_n)$ has $m\ge n^\delta$, runs in time $n^{O(1)}$ and outputs such a $(g,B,m,\pi)$ and a finite $S\subseteq K$ whose elements have $n^{O(1)}$ bits, such that every circuit $C$ over $K$ satisfies
+\[
+\Pr_{a\sim U(S^m)}\big[P_C(\pi(a))=f_n(\pi(a))\big]\ge\tfrac12\quad\Longrightarrow\quad|C|\ge B(m)^{\varepsilon}.
+\]
 \end{conjecture}
 
-For $f=\HC$ over every field and $f=\per$ outside characteristic $2$, the projections exist by $\mathsf{VNP}$-completeness \cite{Val79,Bur00}.
-Replacing each input $x_i$ of $C$ by $\pi_m(x_i)$ gives a circuit $C'$ with $|C'|\le|C|$, $P_{C'}=P_C\circ\pi_m$ and $\agr_{S_m^m}(C',g_m)=\Pr_{b\sim\mathcal D_m}[P_C(b)=f_{n(m)}(b)]$.
-So Theorem~\ref{thm:gen} and the degree bound give the conjecture for circuits of size $s$ when $|S_m|>2\max(2^s,\deg g_m)$; the conjecture asks for sets $S_m$ whose elements have $m^{O(1)}$ bits.
+For $f=\HC$ over every field and $f=\per$ outside characteristic $2$, every family in $\mathsf{VNP}$ is a projection of $f_n$ for some $n$ polynomial in $m$ \cite{Val79,Bur00}, so such options exist for such $n$; for $\HC$ the projection of a weighted Boolean verifier is computed in polynomial time \cite[Lemma 3.4]{OAI-HC}.
+Replacing each input $x_i$ of $C$ by $\pi(x_i)$ gives a circuit $C'$ with $|C'|\le|C|$, $P_{C'}=P_C\circ\pi$ and $\agr_{S^m}(C',g_m)=\Pr_{a\sim U(S^m)}[P_C(\pi(a))=f_n(\pi(a))]$.
+So Theorem~\ref{thm:gen} and the degree bound give the conclusion for circuits of size $s$ when $|S|>2\max(2^s,\deg g_m)$; the conjecture asks for $S$ whose elements have $n^{O(1)}$ bits.
+It does not ask $\mathrm{Choose}$ for the option with the largest bound.
 The state sums $Z_{G,q}$ of Definition~\ref{def:state} are a natural choice of $g$: they are in $\mathsf{VNP}$, being sums over $a\in[q]^E$ of products of variables selected by $a$, and Theorem~\ref{thm:ptg} claims for them the concrete bounds that Section~\ref{sec:witness} carries to the cube.
 
 In the case of \cite{OAI-HC} without ports, the bound of Theorem~\ref{thm:oai} is itself obtained in this way.
