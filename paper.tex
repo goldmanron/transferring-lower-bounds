@@ -11,6 +11,8 @@
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{remark}[theorem]{Remark}
 \newtheorem{algorithm}[theorem]{Algorithm}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{problem}[theorem]{Open problem}
 \renewcommand{\qedsymbol}{$\blacksquare$}
 \newcommand{\HC}{\mathrm{HC}}
 \newcommand{\per}{\operatorname{per}}
@@ -42,6 +44,10 @@ If they hold, grids, binary trees and trees keep their bounds for circuits, ABPs
 Over $\F_2$ this gives a language in $\oplus\mathsf P$ that needs size $n^{\Omega((\log n)^{1/12})}$ for circuits of its least possible output degree.
 
 We also prove a limit: at output degree $d+|E|$ every state sum has a circuit of linear size that agrees with it on these points.
+
+Section~\ref{sec:avg} ends with the author's own proposal (Conjecture~\ref{conj:sample} and Open problem~\ref{prob:mincirc}): agreement with a $\mathsf{VNP}$-complete polynomial on points sampled through a projection from a $\mathsf{VNP}$ family with a concrete lower bound should carry that bound to circuits of every degree, over every field; and the resulting check of candidates by sampling should give a randomized algorithm for the search version of approximate minimum circuit size that is faster than exhaustive search.
+
+\medskip\noindent\textit{This is a draft, posted to record the proposal of Conjecture~\ref{conj:sample} and Open problem~\ref{prob:mincirc}; a revised version will follow.}
 
 \medskip\noindent\textbf{Keywords:} algebraic circuits, functional lower bounds, Boolean cube, $\oplus\mathsf P$.
 \end{abstract}
@@ -232,6 +238,27 @@ Since $B\ge1$, the least $k\ge1$ with $p^k>B$ satisfies $p^{k-1}\le B<p^k$, that
 Write $\alpha=a/b$.
 The comparison $p^k>B$ is $a\,p^k>b\max(d,N)$, and the loop stops at the first $k$ where it holds, so $a\,p^k\le p\,b\max(d,N)$ throughout.
 \end{proof}
+
+Theorem~\ref{thm:gen} needs no degree cap once the sample set is large enough for the size in question: a circuit $C$ has $\deg C\le2^{|C|}$, since a product gate at most doubles the degree, so for $|S|>\max(2^s,D)/\alpha$ every circuit $C$ with $|C|\le s$ and $\agr_S(C,f)\ge\alpha$ has $P_C=f$.
+We conjecture that sampling through a projection from a family with a concrete bound carries that bound to a $\mathsf{VNP}$-complete polynomial, for circuits of every degree and over every field.
+
+\begin{conjecture}[Transfer by sampling from $\mathsf{VNP}$]\label{conj:sample}
+Let $K$ be a field, let $f=(f_n)$ be $\mathsf{VNP}$-complete over $K$ under projections, and let $g=(g_m)\in\mathsf{VNP}$ have $L_K(g_m)\ge B(m)$.
+Then there are projections $\pi_m$ with $g_m=f_{n(m)}\circ\pi_m$, $n(m)\le m^{O(1)}$, finite sets $S_m\subseteq K$ and an absolute $\varepsilon>0$ such that, with $\mathcal D_m$ the distribution of $\pi_m(a)$ for $a$ uniform in $S_m^m$:
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item $\mathcal D_m$ is samplable in time $m^{O(1)}$;
+\item every circuit $C$ over $K$, of any degree, with $\Pr_{b\sim\mathcal D_m}[P_C(b)=f_{n(m)}(b)]\ge1/2$ has $|C|\ge B(m)^{\varepsilon}$.
+\end{enumerate}
+\end{conjecture}
+
+For $f=\HC$ over every field and $f=\per$ outside characteristic $2$, the projections exist by $\mathsf{VNP}$-completeness \cite{Val79,Bur00}.
+Replacing each input $x_i$ of $C$ by $\pi_m(x_i)$ gives a circuit $C'$ with $|C'|\le|C|$, $P_{C'}=P_C\circ\pi_m$ and $\agr_{S_m}(C',g_m)=\Pr_{b\sim\mathcal D_m}[P_C(b)=f_{n(m)}(b)]$.
+So Theorem~\ref{thm:gen} and the degree bound give the conjecture for circuits of size $s$ when $|S_m|>2\max(2^s,\deg g_m)$; the conjecture asks for sets $S_m$ whose elements have $m^{O(1)}$ bits.
+
+\begin{problem}[Approximate search for minimum circuits]\label{prob:mincirc}
+Find a randomized algorithm that, given $s$ and evaluations of a polynomial $f$ at points it chooses, outputs a circuit $C$ with $P_C=f$ and $|C|\le\gamma(L_K(f))$ whenever $L_K(f)\le s$, for a slowly growing $\gamma$, faster than exhaustive search over circuits of size $\gamma(s)$.
+By Theorem~\ref{thm:gen}, a candidate $C$ with $|C|\le\gamma(s)$ is checked by its agreement with $f$ on random points of $S^n$ with $|S|>2\max(2^{\gamma(s)},\deg f)$, and Conjecture~\ref{conj:sample} would allow points of polynomial bit length.
+\end{problem}
 
 \begin{remark}[The degree cap is needed]\label{rem:degcap}
 If $2^k>N^3$, every circuit $C$ over $\F_{2^k}$ with $\deg C\le N^2$ and $\agr_{\F_{2^k}}(C,\HC_N)>1/N$ has $P_C=\HC_N$.
@@ -548,9 +575,11 @@ The proofs were checked by these AI systems; the paper has not been refereed by 
 The author is responsible for the content of the paper.
 
 \begin{thebibliography}{9}
+\bibitem{Bur00} P.~B\"urgisser. \emph{Completeness and Reduction in Algebraic Complexity Theory}. Springer, 2000.
 \bibitem{DL78} R.~A.~DeMillo and R.~J.~Lipton. A probabilistic remark on algebraic program testing. \emph{Inform. Process. Lett.}, 7(4):193--195, 1978.
 \bibitem{FKS16} M.~A.~Forbes, M.~Kumar and R.~Saptharishi. Functional lower bounds for arithmetic circuits and connections to Boolean circuit complexity. In \emph{CCC 2016}, LIPIcs 50, article 33, 2016. arXiv:1605.04207.
 \bibitem{Sch80} J.~T.~Schwartz. Fast probabilistic algorithms for verification of polynomial identities. \emph{J. ACM}, 27(4):701--717, 1980.
+\bibitem{Val79} L.~G.~Valiant. Completeness classes in algebra. In \emph{STOC 1979}, pages 249--261, 1979.
 \bibitem{Zip79} R.~Zippel. Probabilistic algorithms for sparse polynomials. In \emph{EUROSAM 1979}, LNCS 72, pages 216--226, 1979.
 \bibitem{OAI-HC} OpenAI. \emph{Circuit lower bounds for Hamiltonian cycle and the permanent}. Preprint, November 24, 2026. \url{https://github.com/openai/math/tree/main/preprints/Circuit-lower-bounds-for-Hamiltonian-cycle-and-the-permanent-November-24-2026}
 \bibitem{OAI-VPVNP} OpenAI. \emph{VP and VNP are different}. Preprint, November 23, 2026. \url{https://github.com/openai/math/tree/main/preprints/VP-and-VNP-are-different-November-23-2026}
