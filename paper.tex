@@ -216,7 +216,7 @@ We conjecture that sampling through a projection from a family with a concrete b
 
 \begin{definition}[Bounded families and options]\label{def:options}
 A \emph{bounded family} over $K$ is a pair $(g,B)$ of a family $g=(g_m)_{m\ge1}$ in $\mathsf{VNP}$ and a function $B:\mathbb N\to\mathbb N$ with $L_K(g_m)\ge B(m)$ for all $m$.
-It is \emph{proper} if for every $c>0$, $B(m)\ge m^c$ for all large $m$.
+It is \emph{proper} if $B(m)$ is computable in time $m^{O(1)}$ and the bound is tight: there is $c\ge1$ with $L_K(g_m)\le B(m)^c$ for all large $m$.
 For a set $\mathcal G$ of bounded families and a polynomial $f_n$,
 \[
 \mathrm{Opt}_{\mathcal G}(f_n)=\{(g,B,m,\pi):\ (g,B)\in\mathcal G,\ m\ge1,\ \pi\text{ a projection with }g_m=f_n\circ\pi\}.
@@ -235,6 +235,7 @@ For $f=\HC$ over every field and $f=\per$ outside characteristic $2$, every fami
 Replacing each input $x_i$ of $C$ by $\pi(x_i)$ gives a circuit $C'$ with $|C'|\le|C|$, $P_{C'}=P_C\circ\pi$ and $\agr_{S^m}(C',g_m)=\Pr_{a\sim U(S^m)}[P_C(\pi(a))=f_n(\pi(a))]$.
 So Theorem~\ref{thm:gen} and the degree bound give the conclusion for circuits of size $s$ when $|S|>2\max(2^s,\deg g_m)$; the conjecture asks for $S$ whose elements have $n^{O(1)}$ bits.
 It does not ask $\mathrm{Choose}$ for the option with the largest bound.
+Since a proper bound is tight, $B(m)$ determines $L_K(g_m)$ up to a fixed power, which is the approximation that Open problem~\ref{prob:mincirc} asks for.
 The state sums $Z_{G,q}$ of Definition~\ref{def:state} are a natural choice of $g$: they are in $\mathsf{VNP}$, being sums over $a\in[q]^E$ of products of variables selected by $a$, and Theorem~\ref{thm:ptg} claims for them the concrete bounds that Section~\ref{sec:witness} carries to the cube.
 
 In the case of \cite{OAI-HC} without ports, the bound of Theorem~\ref{thm:oai} is itself obtained in this way.
