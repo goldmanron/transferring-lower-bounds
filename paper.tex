@@ -228,7 +228,7 @@ Replacing each input $x_i$ of $C$ by $\pi_m(x_i)$ gives a circuit $C'$ with $|C'
 So Theorem~\ref{thm:gen} and the degree bound give the conjecture for circuits of size $s$ when $|S_m|>2\max(2^s,\deg g_m)$; the conjecture asks for sets $S_m$ whose elements have $m^{O(1)}$ bits.
 The state sums $Z_{G,q}$ of Definition~\ref{def:state} are a natural choice of $g$: they are in $\mathsf{VNP}$, being sums over $a\in[q]^E$ of products of variables selected by $a$, and Theorem~\ref{thm:ptg} claims for them the concrete bounds that Section~\ref{sec:witness} carries to the cube.
 
-The bound of Theorem~\ref{thm:oai} is itself obtained in this way.
+In the case of \cite{OAI-HC} without ports, the bound of Theorem~\ref{thm:oai} is itself obtained in this way.
 It is proved for one explicit witness polynomial, written as a sum over the accepted guesses of a weighted Boolean verifier of size $s$.
 By \cite[Lemma 3.4]{OAI-HC} this sum is a projection of $\HC_M$ with $M=O(s+1)$, and of $\per_M$ outside characteristic $2$; since a projection does not increase circuit size, the bound passes to $\HC_M$ and $\per_M$ \cite[proof of Theorem 1.1]{OAI-HC}.
 The projection maps the entries of $X$ to variables, constants in $K$ and $0$; its graph has in- and out-degree at most $3$, and each variable labels one arc.
