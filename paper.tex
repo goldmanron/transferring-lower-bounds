@@ -82,7 +82,7 @@ Let $P\in K[x_1,\ldots,x_n]$.
 \item A \emph{circuit} over $K$ is a directed acyclic graph with one output, inputs the variables and elements of $K$, and gates $+,-,\times$ of fan-in two. A \emph{formula} is a circuit whose graph is a tree.
 \item $|C|$ is the number of gates of $C$, $P_C$ its output polynomial and $\deg C=\deg P_C$.
 \item For $A\subseteq K^n$: $C\equiv_Af$ if $P_C(a)=f(a)$ for all $a\in A$.
-\item For finite nonempty $S_1,\ldots,S_n\subseteq K$ and $S=S_1\times\cdots\times S_n$: $\agr_S(C,f)=|\{a\in S:\ P_C(a)=f(a)\}|/|S|$. For finite $S\subseteq K$, $\agr_S=\agr_{S^n}$.
+\item For finite nonempty $S_1,\ldots,S_n\subseteq K$ and $S=S_1\times\cdots\times S_n$: $\agr_S(C,f)=|\{a\in S:\ P_C(a)=f(a)\}|/|S|$.
 \item $L_K(f)=\min\{|C|:\ C\text{ a circuit over }K,\ P_C=f\}$.
 \item $\ell_K(f)=\min\{|C|:\ C\text{ a formula over }K,\ P_C=f\}$.
 \end{itemize}
@@ -170,7 +170,7 @@ k_0=\lfloor\log_p(\max(d,N)/\alpha)\rfloor+1.
 \]
 For every $k\ge k_0$, $q=p^k$ and circuit $C$ over $\F_q$,
 \[
-\deg C\le d\ \text{ and }\ \agr_{\F_q}(C,\HC_N)\ge\alpha\quad\Longrightarrow\quad P_C=\HC_N.
+\deg C\le d\ \text{ and }\ \agr_{\F_q^{N^2}}(C,\HC_N)\ge\alpha\quad\Longrightarrow\quad P_C=\HC_N.
 \]
 Assume Theorem~\ref{thm:oai}.
 If $N\ge N_0(p)$, then such $C$ has $|C|\ge\exp\big(c(\log N)^2/(\log\log N)^2\big)$.
@@ -180,9 +180,9 @@ Both statements hold for $\per_N$ when $p\ne2$.
 Let $k\ge k_0$ and $q=p^k$.
 Then $q\ge p^{k_0}>\max(d,N)/\alpha$, so
 \[
-\agr_{\F_q}(C,\HC_N)\ge\alpha>\max(d,N)/q\ge\max(\deg C,N)/q.
+\agr_{\F_q^{N^2}}(C,\HC_N)\ge\alpha>\max(d,N)/q\ge\max(\deg C,N)/q.
 \]
-Theorem~\ref{thm:gen} with $K=S=\F_q$ and $D=N$ gives $P_C=\HC_N$ and $|C|\ge L_{\F_q}(\HC_N)$.
+Theorem~\ref{thm:gen} with $K=\F_q$, $S_i=\F_q$ for all $i$ and $D=N$ gives $P_C=\HC_N$ and $|C|\ge L_{\F_q}(\HC_N)$.
 Theorem~\ref{thm:oai} applies to $\F_q$, of characteristic $p$, and $N_0(p)$ does not depend on $k$.
 The same proof works for $\per_N$.
 \end{proof}
@@ -206,7 +206,7 @@ Write $\alpha=a/b$.
 The comparison $p^k>B$ is $a\,p^k>b\max(d,N)$, and the loop stops at the first $k$ where it holds, so $a\,p^k\le p\,b\max(d,N)$ throughout.
 \end{proof}
 
-Theorem~\ref{thm:gen} needs no degree cap once the sample set is large enough for the size in question: a circuit $C$ has $\deg C\le2^{|C|}$, since a product gate at most doubles the degree, so for $|S|>\max(2^s,D)/\alpha$ every circuit $C$ with $|C|\le s$ and $\agr_S(C,f)\ge\alpha$ has $P_C=f$.
+Theorem~\ref{thm:gen} needs no degree cap once the sample set is large enough for the size in question: a circuit $C$ has $\deg C\le2^{|C|}$, since a product gate at most doubles the degree, so for $|S|>\max(2^s,D)/\alpha$ every circuit $C$ with $|C|\le s$ and $\agr_{S^n}(C,f)\ge\alpha$ has $P_C=f$.
 We conjecture that sampling through a projection from a family with a concrete bound carries that bound to a $\mathsf{VNP}$-complete polynomial, for circuits of every degree and over every field.
 
 \begin{conjecture}[Transfer by sampling from $\mathsf{VNP}$]\label{conj:sample}
@@ -219,7 +219,7 @@ Then there are projections $\pi_m$ with $g_m=f_{n(m)}\circ\pi_m$, $n(m)\le m^{O(
 \end{conjecture}
 
 For $f=\HC$ over every field and $f=\per$ outside characteristic $2$, the projections exist by $\mathsf{VNP}$-completeness \cite{Val79,Bur00}.
-Replacing each input $x_i$ of $C$ by $\pi_m(x_i)$ gives a circuit $C'$ with $|C'|\le|C|$, $P_{C'}=P_C\circ\pi_m$ and $\agr_{S_m}(C',g_m)=\Pr_{b\sim\mathcal D_m}[P_C(b)=f_{n(m)}(b)]$.
+Replacing each input $x_i$ of $C$ by $\pi_m(x_i)$ gives a circuit $C'$ with $|C'|\le|C|$, $P_{C'}=P_C\circ\pi_m$ and $\agr_{S_m^m}(C',g_m)=\Pr_{b\sim\mathcal D_m}[P_C(b)=f_{n(m)}(b)]$.
 So Theorem~\ref{thm:gen} and the degree bound give the conjecture for circuits of size $s$ when $|S_m|>2\max(2^s,\deg g_m)$; the conjecture asks for sets $S_m$ whose elements have $m^{O(1)}$ bits.
 The state sums $Z_{G,q}$ of Definition~\ref{def:state} are a natural choice of $g$: they are in $\mathsf{VNP}$, being sums over $a\in[q]^E$ of products of variables selected by $a$, and Theorem~\ref{thm:ptg} claims for them the concrete bounds that Section~\ref{sec:witness} carries to the cube.
 
@@ -229,7 +229,7 @@ By Theorem~\ref{thm:gen}, a candidate $C$ with $|C|\le\gamma(s)$ is checked by i
 \end{problem}
 
 \begin{remark}[The degree cap is needed]\label{rem:degcap}
-If $2^k>N^3$, every circuit $C$ over $\F_{2^k}$ with $\deg C\le N^2$ and $\agr_{\F_{2^k}}(C,\HC_N)>1/N$ has $P_C=\HC_N$.
+If $2^k>N^3$, every circuit $C$ over $\F_{2^k}$ with $\deg C\le N^2$ and $\agr_{\F_{2^k}^{N^2}}(C,\HC_N)>1/N$ has $P_C=\HC_N$.
 
 Without a cap this fails: over $\F_q$ every function $\F_q^{N\times N}\to\F_q$ is computed by a polynomial of degree at most $N^2(q-1)$, for which the threshold exceeds one.
 So the extension degree $k_0$ grows with the degree cap $d$, and Theorem~\ref{thm:ff} says nothing about circuits of unbounded degree over a fixed field.
